@@ -88,32 +88,60 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:stretch}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 .figwrap{display:grid;place-items:center;position:relative;min-height:340px}
-.fig{width:100%;max-height:min(62vh,520px)}
-.fig .shadow>*{fill:#000;opacity:.55}
-.fig .shadow>[fill=none]{fill:none;stroke:#000}
-.fig .sil>*{fill:#2e2721;stroke:none}
-.fig .sil>[fill=none]{fill:none;stroke:#2e2721}
-.fig .aura{display:none}
-.fig .aura.up,.fig .aura.down,.fig .aura.mid{display:inline}
-.fig .aura>*{fill:var(--a);stroke:var(--a);stroke-width:7}
-.fig .aura>[fill=none]{fill:none}
-.fig .aura>[stroke-width="30"]{stroke-width:37}.fig .aura>[stroke-width="40"]{stroke-width:47}
-.fig .aura.up{--a:#6f7d42}.fig .aura.down{--a:#8a2a20}.fig .aura.mid{--a:#9a7030}
-.fig .hatchl>[fill=none]{fill:none;stroke:url(#hatch)}
-.fig .hatchl{opacity:.6;pointer-events:none}
-.fig .rg,.fig .sil{cursor:pointer}
-.fig .rg>*{fill:#4a3e33;stroke:#0b0a09;stroke-width:1.5}
-.fig .rg.bones>*{fill:none;stroke:#5a4e40}
-.fig .rg.up>*{fill:var(--rot)}
-.fig .rg.down>*{fill:var(--blood2)}
-.fig .rg.mid>*{fill:var(--ochre)}
-.fig .rg.bones.up>*{fill:none;stroke:var(--rot)}.fig .rg.bones.down>*{fill:none;stroke:var(--blood2)}.fig .rg.bones.mid>*{fill:none;stroke:var(--ochre)}
-.fig .rg.sel>*{stroke:var(--bone);stroke-width:2.5}
+.fig{width:100%;max-height:min(68vh,580px)}
+.fig .shadow path{fill:#000;opacity:.6}
+.fig .plate{font-family:var(--serif);font-style:italic;font-size:11px;fill:#6b6152}
+.fig .rg{cursor:pointer}
+.fig .flap{fill:#a88d74;stroke:#3a2a20;stroke-width:.8}
+.fig .mus .f{fill:#7a2c22}
+.fig .fib{fill:none;stroke:#2a0b08;stroke-width:.8;opacity:.55}
+.fig .edge{fill:none;stroke:#220907;stroke-width:1.1}
+.fig .tend{fill:none;stroke:#c9b79a;stroke-width:1.2;opacity:.7}
+.fig .orb{fill:none;stroke:#6a2620;stroke-width:4}
+.fig .zyg{fill:none;stroke:#7a2c22;stroke-width:4;stroke-linecap:round}
+.fig .sart{fill:none;stroke:#8a3a2c;stroke-width:5;stroke-linecap:round;opacity:.9}
+.fig .vein path{fill:none;stroke:#2c3550;stroke-width:1.4;opacity:.9}
+.fig .art path{fill:none;stroke:#8f1a14;stroke-width:1.1;opacity:.8}
+.fig .cav{fill:#160907;stroke:#3a1510;stroke-width:2}
+.fig .lungs .f{fill:#6e3a44}
+.fig .tex{stroke:none}
+.fig .ln{fill:none;stroke:#1d0a08;stroke-width:1;opacity:.6}
+.fig .heart .f{fill:#7a1c18}
+.fig .ves{fill:none;stroke:#5a1410;stroke-width:5;stroke-linecap:round}
+.fig .bone{fill:none;stroke:#bfb39a;stroke-width:3.2;stroke-linecap:round;opacity:.85}
+.fig .bone.thick{stroke-width:4.5}
+.fig .bonef{fill:#bfb39a}
+.fig .liver .f{fill:#4a1418}
+.fig .stomach .f{fill:#8a5244}
+.fig .colon{fill:none;stroke:#6e4636;stroke-width:9;stroke-linecap:round;stroke-dasharray:6 1.5}
+.fig .si{fill:none;stroke:#9a6a58;stroke-width:5;stroke-linecap:round}
+.fig .kidneys .f{fill:#5a2224}
+.fig .pin line{stroke:#8a8a86;stroke-width:1.2}.fig .pin circle{fill:#c9bfa6}
+.fig .drip{fill:#5a0f0a}
+.fig .tmp{fill:#6a2620;stroke:#220907;stroke-width:.8}
+.fig .sock,.fig .nose{fill:#120807}
+.fig .jaw{fill:none;stroke:#3a2a20;stroke-width:1.5}
+.fig .brain .f{fill:#9a7474}
+.fig .gy{fill:none;stroke:#4f2f30;stroke-width:1.3}
+.fig .vs{fill:none;stroke:#a32a20;stroke-width:.7}
+.fig .iris{fill:#4a2a18}
+.fig .mouth .f{fill:#6a2a26}
+.fig .teeth{fill:#d6cab0;stroke:#3a2a20;stroke-width:.4}
+.fig .rg.up .f:not(.eyeb):not(.fas){fill:#62702f}
+.fig .rg.down .f:not(.eyeb):not(.fas){fill:#c0352a}
+.fig .rg.mid .f:not(.eyeb):not(.fas){fill:#b07a26}
+.fig .fas{stroke:#1a0a08;stroke-width:1}.fig .skin.up .fas{stroke:#8a9a4a;stroke-width:3}.fig .skin.down .fas{stroke:#d24a3c;stroke-width:3}.fig .skin.mid .fas{stroke:#c08a34;stroke-width:3}
+.fig .gut.up .si,.fig .gut.up .colon{stroke:#7a8a3c}.fig .gut.down .si,.fig .gut.down .colon{stroke:#c0352a}.fig .gut.mid .si,.fig .gut.mid .colon{stroke:#b07a26}
+.fig .bones.up .bone{stroke:#a9bb6a}.fig .bones.down .bone{stroke:#e0513f}.fig .bones.mid .bone{stroke:#d6a04a}
+.fig .eyes.up .eyeb{stroke:#a9bb6a;stroke-width:2}.fig .eyes.down .eyeb{stroke:#e0513f;stroke-width:2}.fig .eyes.mid .eyeb{stroke:#d6a04a;stroke-width:2}
+.fig .rg.sel .f,.fig .rg.sel .edge{stroke:var(--bone);stroke-width:1.6}
 .fig .lb line{stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3}
-.fig .lb text{font-family:var(--sc);font-size:15px;fill:var(--bone)}
+.fig .lb circle{fill:var(--bone)}
+.fig .lb text{font-family:var(--sc);font-size:15px;fill:var(--bone);paint-order:stroke;stroke:#0b0a09;stroke-width:3px}
 .fig .lb.up text{fill:#b8c784}.fig .lb.down text{fill:#ff7a6b}.fig .lb.mid text{fill:#e2b56a}
+.fig .lb.up circle{fill:#b8c784}.fig .lb.down circle{fill:#ff7a6b}.fig .lb.mid circle{fill:#e2b56a}
 @media(prefers-reduced-motion:no-preference){
-  .fig .rg.down>*,.fig .rg.up>*,.fig .rg.mid>*{animation:throb 2.6s ease-in-out infinite}
+  .fig .rg.down .f,.fig .rg.up .f,.fig .rg.mid .f{animation:throb 2.6s ease-in-out infinite}
   @keyframes throb{50%{opacity:.62}}
   .flick{animation:flick 5s infinite}
   @keyframes flick{0%,100%{opacity:1}47%{opacity:1}48%{opacity:.7}50%{opacity:1}72%{opacity:.85}73%{opacity:1}}

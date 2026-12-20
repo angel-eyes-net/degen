@@ -1,0 +1,54 @@
+/* Degen: the ledger (expenses) */
+.lhead{text-align:center;background:
+  radial-gradient(ellipse at 50% 40%,rgba(210,166,74,.08),transparent 60%),
+  linear-gradient(180deg,rgba(38,32,26,.92),rgba(20,17,14,.96))}
+.lmon{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px}
+.lmon h1{font-size:clamp(30px,8vw,46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmon button{min-height:44px;font-size:28px;padding:0;line-height:1}
+.lmon button[disabled]{opacity:.25;cursor:default}
+.lsub{margin:2px 0 0}
+.lbig{font-size:clamp(76px,22vw,120px);line-height:.85;color:var(--gold);text-shadow:0 0 24px rgba(210,166,74,.18),0 3px 0 #000;margin:10px 0 4px}
+.lbig.lbad{color:var(--blood2);text-shadow:0 0 24px rgba(210,74,60,.25),0 3px 0 #000}
+.lvs{color:var(--dim);font-size:15px}
+.lvs span{font-family:var(--pix);font-size:22px}
+.lgood{color:#b8c784}.lbad{color:var(--blood2)}
+.lpacet{margin:10px 0 2px}
+.lpacet b.pix{font-size:24px;font-weight:400}
+.lpace{position:relative;height:16px;margin:14px 0 4px;background:#050404;border:1px solid var(--edge2);padding:2px}
+.lpace i{display:block;height:100%;background:linear-gradient(90deg,#5a6a2e,var(--rot))}
+.lpace i.hot{background:linear-gradient(90deg,#7a5a20,var(--ochre))}
+.lpace i.over{background:linear-gradient(90deg,#5e1610,var(--blood2))}
+.lpace b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--bone);box-shadow:0 0 0 1px #000;transform:translateX(-1px)}
+.lhead .row{justify-content:center}
+.lhead .row.between{justify-content:space-between}
+
+.lchart{width:100%;height:190px;display:block}
+.lkey{display:inline-block;width:22px;border-top:2px dashed var(--gold);vertical-align:middle;margin-right:4px}
+.lrank div{grid-template-columns:minmax(0,1fr) 78px}
+.lrank em{font-size:21px}
+.rank em{white-space:nowrap}
+
+.lamt{display:flex;align-items:center;gap:2px}
+.lamt b{font-weight:400;font-size:22px;color:var(--bone);white-space:nowrap}
+.log .lamt .x{padding:0 8px}
+
+.lmonths{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;height:170px;margin-top:6px}
+.lmonths button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:3px;height:100%;padding:4px 3px;background:#0f0d0b;border-color:var(--edge);box-shadow:none;font-family:var(--body)}
+.lmonths button[aria-current]{border-color:var(--gold);background:#1d170c}
+.lmonths .pix{font-size:18px;line-height:1;color:var(--bone);text-align:center}
+.lmonths i{display:block;min-height:2px;background:linear-gradient(0deg,#7a5a20,var(--gold));margin:0 12%}
+.lmonths i.over{background:linear-gradient(0deg,#5e1610,var(--blood2))}
+.lmonths small{font-size:13px;color:var(--dim);text-align:center;line-height:1.1}
+
+.lweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:110px}
+.lweek div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px}
+.lweek i{display:block;min-height:2px;background:linear-gradient(0deg,#5e1610,#b0281e)}
+.lweek .pix{font-size:16px;line-height:1;text-align:center;color:var(--dim)}
+.lweek small{font-family:var(--sc);font-size:14px;text-align:center;color:var(--dim)}
+
+/* log sheet form */
+.lform{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
+#xCat .chip{min-height:40px}
+#xFix[aria-pressed=true]{background:#2a2110;border-color:var(--gold);color:var(--gold)}
+.lmonths .lb,.lweek .lb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.log time small{display:block;font-family:var(--sc);font-size:13px;line-height:1}

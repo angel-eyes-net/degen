@@ -5,6 +5,8 @@ const SHELL = [
   './',
   './index.html',
   './css/style.css',
+  './css/ledger.css',
+  './css/gym.css',
   './js/data.js',
   './js/body.js',
   './js/ledger.js',
