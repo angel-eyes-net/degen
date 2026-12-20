@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="coin" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#1e1915"/>
+      <stop offset="1" stop-color="#0f0d0b"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d24a3c"/>
+      <stop offset="0.6" stop-color="#b0281e"/>
+      <stop offset="1" stop-color="#6e140e"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="#14110e"/>
+  <circle cx="256" cy="256" r="232" fill="url(#coin)" stroke="#d2a64a" stroke-width="16"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#d2a64a" stroke-width="8"/>
+  <g fill="#d2a64a">
+    <path d="M256 70 l9 22 h-18 z"/>
+    <path d="M256 442 l9 -22 h-18 z"/>
+    <path d="M70 256 l22 9 v-18 z"/>
+    <path d="M442 256 l-22 9 v-18 z"/>
+  </g>
+  <path d="M104 256 Q256 120 408 256 Q256 392 104 256 Z" fill="#d9ceb4" stroke="#d2a64a" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="70" fill="url(#iris)"/>
+  <circle cx="256" cy="256" r="70" fill="none" stroke="#0b0a09" stroke-width="6"/>
+  <circle cx="256" cy="256" r="32" fill="#0b0a09"/>
+  <circle cx="276" cy="236" r="10" fill="#d9ceb4" opacity="0.85"/>
+  <path d="M256 326 L250 360 L256 372 L262 360 Z" fill="#9e2018"/>
+</svg>
