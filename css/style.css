@@ -289,3 +289,26 @@ button svg.i{width:22px;height:22px;vertical-align:-5px}
 .wk span{grid-column:1/-1;font-size:14px;color:var(--dim)}
 .wk b{font-size:34px;line-height:1;font-weight:400}
 .wk em{font-style:normal;font-size:18px}
+
+/* ---------- anatomical plates (js/plates.js) ---------- */
+svg.plate{width:100%;height:auto;display:block;isolation:isolate;background:#0b0a09;border:1px solid var(--edge2,#3a3128);box-shadow:inset 0 0 40px #000}
+.plate .hit{fill:transparent;stroke:none;cursor:pointer}
+.plate .stain{mix-blend-mode:color;opacity:.9}
+.plate .core{mix-blend-mode:soft-light}
+.plate .core .st2{opacity:.55}
+.plate .prg.skin .stain{opacity:.4}.plate .prg.skin .core{display:none}
+.plate .prg.up .st,.plate .prg.up .st2{fill:#9fca3c}
+.plate .prg.down .st,.plate .prg.down .st2{fill:#e0261a}
+.plate .prg.mid .st,.plate .prg.mid .st2{fill:#e2a02a}
+.plate .prg.down .core .st2{opacity:.8}
+.plate .ring{fill:none;stroke:#e8dcc4;stroke-width:2.2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.plate .plb circle{fill:#e8dcc4}
+.plate .plb polyline{fill:none;stroke:#e8dcc4;stroke-opacity:.55;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.plate .plb text{font-family:'IM Fell English SC',serif;fill:#e8dcc4;paint-order:stroke;stroke:#0b0a09;stroke-width:5px;stroke-linejoin:round}
+.plate .plb.down text{fill:#ff7a66}.plate .plb.up text{fill:#c4dc7c}.plate .plb.mid text{fill:#f0c060}
+.plate .pcap{font-family:'IM Fell English',serif;font-style:italic;fill:#b8a88c;opacity:.75;paint-order:stroke;stroke:#0b0a09;stroke-width:4px}
+.plate .vit circle,.plate .vit rect,.plate .vit line{fill:none;stroke:#2a1406;stroke-width:3;opacity:.85}
+.plate .vit line{stroke-width:1;stroke-dasharray:2 6}
+.plate .vit text{font-family:'IM Fell English',serif;font-style:italic;fill:#3a200c;opacity:.7}
+@media (prefers-reduced-motion:no-preference){.plate .prg.down .core{animation:plthrob 2.4s ease-in-out infinite}}
+@keyframes plthrob{50%{opacity:.35}}
