@@ -27,6 +27,7 @@ const X = window.EXT = Object.assign({ views: {}, acts: {}, cats: {}, desc: {}, 
 const K = 'degen.v1';
 let st = { entries: [], runs: [], ach: {}, lvlSeen: 1 };
 try { const raw = localStorage.getItem(K); if (raw) st = Object.assign(st, JSON.parse(raw)); else migrateHaze(); } catch (e) {}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} // ask the browser never to clear this on its own
 function persist() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) { toast('Could not save on this device'); } }
 function migrateHaze() {
   try {
