@@ -9,6 +9,19 @@ often you have done what. An anatomy view shows where each substance or
 activity acts on the body, including its side effects. Daily rites, XP and
 deeds keep you coming back. The look is a dark, grimy horror-RPG ambience.
 
+## Screenshots
+
+<p>
+<img src="docs/screenshots/1_vessel.png" width="240" alt="The vessel: today's effects on the body">
+<img src="docs/screenshots/11_log_sheet.png" width="240" alt="Logging several things at once">
+<img src="docs/screenshots/3_session.png" width="240" alt="A live session">
+<img src="docs/screenshots/5_anatomy_mdma.png" width="240" alt="Anatomy view for MDMA">
+<img src="docs/screenshots/7_chronicle.png" width="240" alt="The chronicle">
+<img src="docs/screenshots/9_ledger.png" width="240" alt="The gambling ledger">
+</p>
+
+Screenshots use made-up example data.
+
 ## Your data
 
 Everything stays in your browser's localStorage on your device. Nothing is
