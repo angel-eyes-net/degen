@@ -17,7 +17,9 @@ deeds keep you coming back. The look is a dark, grimy horror-RPG ambience.
 <img src="docs/screenshots/3_session.png" width="240" alt="A live session">
 <img src="docs/screenshots/5_anatomy_mdma.png" width="240" alt="Anatomy view for MDMA">
 <img src="docs/screenshots/7_chronicle.png" width="240" alt="The chronicle">
-<img src="docs/screenshots/9_ledger.png" width="240" alt="The gambling ledger">
+<img src="docs/screenshots/9_ledger.png" width="240" alt="The expense ledger">
+<img src="docs/screenshots/2_iron.png" width="240" alt="Iron: the gym tab">
+<img src="docs/screenshots/4_live_training.png" width="240" alt="A live training with rest timer">
 </p>
 
 Screenshots use made-up example data.

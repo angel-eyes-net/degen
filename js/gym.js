@@ -562,4 +562,6 @@ if (window.D && Array.isArray(D.ACH)) D.ACH.push(
   { id: 'ton100', n: 'The mountain moved', d: 'Lift 100 000 kg in total', t: c => prStats(c.entries).vol >= 100000 },
   { id: 'goal3', n: 'Iron discipline', d: 'Meet your weekly training goal 3 weeks in a row', t: c => bestWeekStreak(c.entries) >= 3 },
 );
+/* real XP: 15 per personal record ever broken */
+(X.xp = X.xp || []).push(st => prStats((st.entries || []).filter(e => !e.del)).n * 15);
 })();

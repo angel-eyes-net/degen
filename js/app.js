@@ -113,6 +113,7 @@ function totalXP() {
   let xp = E().reduce((a, e) => a + (D.XP[e.c] || 0), 0);
   riteDays().forEach(d => { xp += d.done * D.RITE_XP + (d.done === D.RITES.length ? D.ALL_RITES_XP : 0); });
   st.runs.forEach(r => { if (r.end) xp += 20; if (r.after) xp += 15; });
+  (X.xp || []).forEach(f => { try { xp += f(st) || 0; } catch (e) {} });
   return xp;
 }
 function streaks() {
@@ -225,6 +226,7 @@ function vVessel() {
         </div>
         <div class="row dim small sec" style="gap:14px"><span>Water <b class="pix" style="font-size:20px;color:var(--water)">${num(M.water / 1000)} L</b></span><span>Caffeine <b class="pix" style="font-size:20px;color:var(--bone)">${M.caf} mg</b></span></div>
       </div>
+      ${X.vessel.map(f => { try { return f(); } catch (err) { console.error(err); return ''; } }).join('')}
       ${r ? `<div class="win blood banner"><div><span class="pulse"></span><b style="font-family:var(--sc);font-size:20px">${r.kind === 'bender' ? 'Bender' : 'Session'} underway</b><div class="dim small">${clock(t - r.start)} · ${runSummary(r) || 'nothing logged yet'}</div></div><button class="red" data-act="openrun" data-id="${r.id}">Enter</button></div>`
         : `<div class="win banner"><div><b style="font-family:var(--sc);font-size:20px">Going out? Staying in?</b><div class="dim small">Start a session to keep a night or a bender together.</div></div><button data-act="startrun">Begin a session</button></div>`}
       <div class="win">
@@ -234,7 +236,6 @@ function vVessel() {
     </div>
   </section>
   ${weekCard()}
-  ${X.vessel.map(f => { try { return f(); } catch (err) { console.error(err); return ''; } }).join('')}
   <section class="win sec">
     <div class="wtitle"><h2>Make your mark</h2><span class="dim small">Pick several, log them together</span></div>
     <div class="tiles">${D.ORDER.map(c => `<button class="tile" data-act="add" data-c="${c}" style="--c:${D.CAT[c].col}">${icon(c)}<span>${D.CAT[c].n}</span></button>`).join('')}<button class="tile" data-act="startrun" style="--c:var(--blood2)">${icon('flame')}<span>Session</span></button></div>
