@@ -19,12 +19,13 @@ const GROUPS = [['chest', 'Chest'], ['shoulders', 'Shoulders'], ['arms', 'Arms']
 const GUESS = [[/bench|chest|fly|push-?up|dip|pec/i, ['chest', 'arms']], [/curl(?!.*leg)|tricep|bicep|skull|extension(?!.*leg)|arm/i, ['arms']], [/press|raise|delt|shoulder/i, ['shoulders', 'arms']],
   [/row|pull|chin|lat|back|shrug/i, ['back', 'arms']], [/squat|leg|lunge|calf|glute|hip|thrust|step/i, ['legs']], [/plank|crunch|ab|core|twist|sit-?up/i, ['core']], [/deadlift/i, ['back', 'legs']]];
 const DEF_ROUTINES = [
-  { id: 'push', n: 'Push', ex: ['Bench press', 'Overhead press', 'Dips', 'Lateral raise', 'Tricep pushdown'] },
-  { id: 'pull', n: 'Pull', ex: ['Deadlift', 'Pull-ups', 'Barbell row', 'Lat pulldown', 'Bicep curl'] },
-  { id: 'legs', n: 'Legs', ex: ['Squat', 'Romanian deadlift', 'Leg press', 'Lunges', 'Plank'] },
-  { id: 'full', n: 'Full body', ex: ['Squat', 'Bench press', 'Barbell row', 'Overhead press', 'Plank'] },
+  { id: 'chtri', n: 'Chest & Triceps', ex: ['Bench press', 'Incline bench press', 'Cable fly', 'Dips', 'Tricep pushdown', 'Skull crusher'] },
+  { id: 'bkbi', n: 'Back & Biceps', ex: ['Pull-ups', 'Barbell row', 'Lat pulldown', 'Seated row', 'Bicep curl', 'Hammer curl'] },
+  { id: 'shab', n: 'Shoulders & Abs', ex: ['Overhead press', 'Lateral raise', 'Face pull', 'Shrugs', 'Hanging leg raise', 'Plank'] },
+  { id: 'lg', n: 'Legs', ex: ['Squat', 'Romanian deadlift', 'Leg press', 'Leg curl', 'Leg extension', 'Calf raise'] },
 ];
-const QUOTES = ['The flesh is weak. Make it less so.', 'Iron does not lie.', 'Every rep is a debt paid to the body.', 'Heavy is the vessel that bears its own weight.', 'Pain is the toll at the forge gate.', 'Rot comes for the idle first.'];
+const OLD_DEF = { push: 'Push', pull: 'Pull', legs: 'Legs', full: 'Full body' };
+const QUOTES = ['The flesh is weak. Make it less so.', 'Iron does not lie.', 'Every rep is a debt paid to the body.', 'Heavy is the vessel that bears its own weight.', 'Pain is the toll at the forge gate.', 'Rest is where the flesh rebuilds.'];
 if (window.D && D.GYM) { D.GYM.moreLifts = MORE; D.GYM.muscles = MUS; D.GYM.groups = GROUPS; }
 
 /* ---------- small helpers ---------- */
@@ -42,7 +43,13 @@ const musOf = x => { const k = Object.keys(MUS).find(n => norm(n) === norm(x)); 
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 const goal = () => Math.max(1, Math.min(7, +St().gymGoal || 3));
-const routines = () => { const s = St(); if (!Array.isArray(s.routines)) s.routines = DEF_ROUTINES.map(r => ({ ...r, ex: r.ex.slice() })); return s.routines; };
+const routines = () => {
+  const s = St(), fresh = () => DEF_ROUTINES.map(r => ({ ...r, ex: r.ex.slice() }));
+  if (!Array.isArray(s.routines)) { s.routines = fresh(); s.routinesV = 2; }
+  else if ((s.routinesV || 1) < 2) { /* swap the old built-in Push/Pull/Legs/Full body for the four-day split; keep the user's own */
+    const own = s.routines.filter(r => OLD_DEF[r.id] !== r.n); s.routines = fresh().concat(own); s.routinesV = 2; }
+  return s.routines;
+};
 const bwLog = () => { const s = St(); if (!Array.isArray(s.bw)) s.bw = []; return s.bw; };
 const restDur = () => Math.max(15, Math.min(600, +St().gymRest || 90));
 
@@ -205,13 +212,13 @@ function weekPips() {
   return `<div class="gyweek" aria-label="This week">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const d = new Date(w); d.setDate(d.getDate() + i); const t = d.getTime(); return `<span class="${m.has(t) ? 'on' : ''} ${t === today ? 'now' : ''} ${t > today ? 'fut' : ''}"><i></i>${l}</span>`; }).join('')}</div>`;
 }
 function vOverview() {
-  const t = DG.now(), w = wk(t), wd = weekDays(), done = wd[w]?.size || 0, g = goal(), streak = weekStreak();
+  const t = DG.now(), w = wk(t), wd = weekDays(), done = wd[w]?.size || 0, g = goal(), kept = (() => { let n = 0, x = w; for (let i = 0; i < 8; i++) { if ((wd[x]?.size || 0) >= g) n++; x = prevWk(x); } return n; })();
   const thisWeek = gymE().filter(e => e.t >= w), vol = thisWeek.reduce((a, e) => a + volOf(e), 0);
   const lastT = gymE().reduce((m, e) => Math.max(m, e.t), 0), nx = nextRoutine();
   const km = thisWeek.reduce((a, e) => a + (+e.km || 0), 0), cardio = thisWeek.filter(e => e.kind !== 'strength').length;
   const rs = routines();
   const ms = muscleState(), anyStr = strE().length > 0;
-  const map = {}; if (anyStr) GROUPS.forEach(([k]) => { if (k === 'back') return; const s = ms.sets[k] || 0; map[k] = s >= 6 ? 1 : s > 0 ? 0 : -1; });
+  const map = {}; if (anyStr) GROUPS.forEach(([k]) => { if (k === 'back') return; const s = ms.sets[k] || 0; if (s >= 6) map[k] = 1; else if (s > 0) map[k] = 0; });
   const B = bests(strE()), freq = {};
   strE().forEach(e => new Set(setsOf(e).map(s => norm(s.x))).forEach(k => { freq[k] = (freq[k] || 0) + 1; }));
   const recs = Object.entries(B).filter(([k, b]) => b.kg > 0 || b.reps > 0).sort((a, b) => (freq[b[0]] || 0) - (freq[a[0]] || 0));
@@ -225,14 +232,14 @@ function vOverview() {
     <div class="gyhead">
       <div class="gyring" style="--p:${Math.min(1, done / g)}"><b class="pix">${done}<small>/${g}</small></b><span>this week</span></div>
       <div class="figs">
-        <div class="stat ${streak ? 'gld' : ''}"><b>${streak}</b><span>week${streak === 1 ? '' : 's'} goal kept</span></div>
+        <div class="stat ${kept ? 'gld' : ''}"><b>${kept}<small style="font-size:.5em">/8</small></b><span>recent weeks goal met</span></div>
         <div class="stat"><b>${tons(vol)}</b><span>lifted this week</span></div>
-        <div class="stat ${lastT && DG.now() - lastT > 4 * DG.DAY ? 'red' : ''}"><b style="font-size:30px">${esc(ago(lastT))}</b><span>last trained</span></div>
+        <div class="stat"><b style="font-size:30px">${esc(ago(lastT))}</b><span>last trained</span></div>
       </div>
     </div>
     ${weekPips()}
     ${cardio || km ? `<p class="dim small" style="margin:8px 0 0">Also this week: ${DG.plural(cardio, 'cardio, sport or walk')}${km ? ` · ${num(km)} km` : ''}</p>` : ''}
-    ${done >= g ? `<p class="gyok sec">Goal met this week. The flesh is tempered.</p>` : lastT && DG.now() - lastT > 5 * DG.DAY ? `<p class="warn sec"><b>Rust sets in.</b> ${Math.floor((DG.now() - lastT) / DG.DAY)} days since you last trained.</p>` : ''}
+    ${done >= g ? `<p class="gyok sec">Goal met this week. The flesh is tempered. Rest well.</p>` : done ? `<p class="dim small sec">${g - done} more this week to meet your goal. No rush: rest days are part of training.</p>` : lastT && DG.now() - lastT > 5 * DG.DAY ? `<p class="dim small sec">The iron keeps. Whenever you're ready, it is waiting.</p>` : ''}
     <div class="gycta sec">
       <button class="red gybig" data-act="gymBegin">${DG.icon('gym')} Begin training${nx ? `<small>Next up: ${esc(nx.n)}</small>` : ''}</button>
       <button class="ghost" data-act="gymCardio">Log cardio, sport or a walk</button>
@@ -248,9 +255,9 @@ function vOverview() {
     <div class="win">
       <div class="wtitle"><h2>The flesh</h2><span class="dim small">last 7 days</span></div>
       ${anyStr ? `<div class="gyflesh"><div class="gyfig">${Body.svg(map, { labels: true })}</div>
-        <div class="gymus">${GROUPS.map(([k, n]) => { const s = ms.sets[k] || 0, l = ms.last[k]; const cls = s >= 6 ? 'up' : s > 0 ? 'mid' : 'down'; return `<div class="${cls}"><b>${n}</b><span class="pix">${num(s)}</span><small>${l ? (s ? 'sets' : 'idle ' + Math.floor((DG.sod(t) - DG.sod(l)) / DG.DAY) + ' d') : 'never'}</small></div>`; }).join('')}</div></div>
-        ${(() => { const idle = GROUPS.filter(([k]) => !(ms.sets[k] > 0)).map(x => x[1]); return idle.length ? `<p class="dim small sec">Neglected: ${idle.join(', ')}. Wasting while you rest.</p>` : `<p class="dim small sec">Every part of the flesh has bled this week.</p>`; })()}`
-        : `<p class="empty">Train once and the figure shows which muscles you worked and which are wasting.</p>`}
+        <div class="gymus">${GROUPS.map(([k, n]) => { const s = ms.sets[k] || 0, l = ms.last[k]; const cls = s >= 6 ? 'up' : s > 0 ? 'mid' : 'rest'; return `<div class="${cls}"><b>${n}</b><span class="pix">${num(s)}</span><small>${l ? (s ? 'sets' : 'resting ' + Math.floor((DG.sod(t) - DG.sod(l)) / DG.DAY) + ' d') : 'not yet'}</small></div>`; }).join('')}</div></div>
+        ${(() => { const idle = GROUPS.filter(([k]) => !(ms.sets[k] > 0)).map(x => x[1]); return idle.length ? `<p class="dim small sec">Resting this week: ${idle.join(', ')}.</p>` : `<p class="dim small sec">Every part of the flesh has worked this week.</p>`; })()}`
+        : `<p class="empty">Train once and the figure shows which muscles you have worked this week.</p>`}
     </div>
     <div class="win">
       <div class="wtitle"><h2>Records</h2><span class="dim small">tap a lift for its history</span></div>
@@ -528,9 +535,9 @@ setInterval(tick, 500);
 X.vessel.push(() => {
   const L = live();
   if (L) { const T = liveTotals(L); return `<section class="win blood sec banner gyvl"><div><span class="pulse"></span><b style="font-family:var(--sc);font-size:20px">${esc(L.n || 'Training')} underway</b><div class="dim small"><span class="pix" id="gVClock" style="font-size:20px;color:var(--bone)">${hms(DG.now() - L.start)}</span> · ${T.sets} sets · ${tons(T.vol)}</div></div><button class="red" data-act="nav" data-v="gym">Return to training</button></section>`; }
-  const w = wk(DG.now()), done = weekDays()[w]?.size || 0, g = goal(), nx = nextRoutine(), lastT = gymE().reduce((m, e) => Math.max(m, e.t), 0), streak = weekStreak();
+  const w = wk(DG.now()), done = weekDays()[w]?.size || 0, g = goal(), nx = nextRoutine(), lastT = gymE().reduce((m, e) => Math.max(m, e.t), 0);
   return `<section class="win sec gyv">
-    <div class="wtitle"><h2>Iron</h2><span class="pix" style="font-size:24px;color:${done >= g ? 'var(--gold)' : 'var(--bone)'}">${done}/${g} this week${streak ? ` · ${streak} wk kept` : ''}</span></div>
+    <div class="wtitle"><h2>Iron</h2><span class="pix" style="font-size:24px;color:${done >= g ? 'var(--gold)' : 'var(--bone)'}">${done}/${g} this week</span></div>
     ${weekPips()}
     <p class="dim small" style="margin:8px 0 0">${lastT ? `Last trained ${esc(ago(lastT))}.` : 'You have not trained yet.'}${nx ? ` Next up: <b style="color:var(--bone)">${esc(nx.n)}</b>.` : ''}</p>
     <div class="row sec"><button class="red" data-act="${nx ? 'gymStart' : 'gymBegin'}" data-rid="${nx ? esc(nx.id) : ''}" style="flex:1">${nx ? 'Begin ' + esc(nx.n) : 'Begin training'}</button><button class="ghost" data-act="nav" data-v="gym">The forge</button></div>
@@ -560,7 +567,7 @@ if (window.D && Array.isArray(D.ACH)) D.ACH.push(
   { id: 'pr10', n: 'Relentless', d: 'Break 10 personal records', t: c => prStats(c.entries).n >= 10 },
   { id: 'ton10', n: 'Ten tonnes', d: 'Lift 10 000 kg in total', t: c => prStats(c.entries).vol >= 10000 },
   { id: 'ton100', n: 'The mountain moved', d: 'Lift 100 000 kg in total', t: c => prStats(c.entries).vol >= 100000 },
-  { id: 'goal3', n: 'Iron discipline', d: 'Meet your weekly training goal 3 weeks in a row', t: c => bestWeekStreak(c.entries) >= 3 },
+  { id: 'goal3', n: 'Iron discipline', d: 'Meet your weekly training goal in 3 different weeks', t: c => { const g = goal(), m = {}; c.entries.filter(e => e.c === 'gym' && counts(e)).forEach(e => { const w = wk(e.t); (m[w] = m[w] || new Set()).add(DG.sod(e.t)); }); return Object.values(m).filter(x => x.size >= g).length >= 3; } },
 );
 /* real XP: 15 per personal record ever broken */
 (X.xp = X.xp || []).push(st => prStats((st.entries || []).filter(e => !e.del)).n * 15);
