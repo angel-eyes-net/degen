@@ -1,5 +1,5 @@
 /* Degen service worker: cache-first app shell, SWR for Google Fonts. */
-const CACHE = 'degen-v1';
+const CACHE = 'degen-v2';
 const FONT_CACHE = 'degen-fonts-v1';
 const SHELL = [
   './',
@@ -7,6 +7,8 @@ const SHELL = [
   './css/style.css',
   './js/data.js',
   './js/body.js',
+  './js/ledger.js',
+  './js/gym.js',
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon.svg',

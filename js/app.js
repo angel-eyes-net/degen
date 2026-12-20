@@ -20,6 +20,9 @@ const clock = ms => { const m = Math.max(0, Math.floor(ms / 60000)); const d = M
 const plural = (n, w) => `${num(n)} ${w}${num(n) === 1 ? '' : 's'}`;
 const vib = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
 
+/* ---------- extension hooks: other files (js/ledger.js, js/gym.js) register into window.EXT ---------- */
+const X = window.EXT = Object.assign({ views: {}, acts: {}, cats: {}, desc: {}, fx: {}, vessel: [], onCommit: [], migrate: [] }, window.EXT || {});
+
 /* ---------- storage ---------- */
 const K = 'degen.v1';
 let st = { entries: [], runs: [], ach: {}, lvlSeen: 1 };
@@ -47,6 +50,7 @@ function migrateHaze() {
 const E = () => st.entries;
 const activeRun = () => st.runs.find(r => !r.end);
 function fxKey(e) {
+  if (X.fx[e.c]) return X.fx[e.c](e);
   switch (e.c) {
     case 'alc': return 'alcohol';
     case 'weed': return e.mg ? 'edible' : 'weed';
@@ -91,6 +95,7 @@ function describe(e) {
     case 'love': return [e.kind === 'solo' ? 'Solo' : 'Sex', [e.who, e.prot && e.kind !== 'solo' && e.prot, e.rate && e.rate + '/10'].filter(Boolean).join(' · ')];
     case 'mind': return [`Mood ${e.mood} · anxiety ${e.anx}`, `energy ${e.energy} · clarity ${e.clar}`];
   }
+  if (X.desc[e.c]) return X.desc[e.c](e);
   return [e.n || e.c, ''];
 }
 const plainTitle = e => describe(e)[0];
@@ -168,7 +173,7 @@ function meters() {
 
 /* ---------- UI state ---------- */
 let U = { view: 'vessel', chron: 'all', chronN: 30, q: '', bodyK: 'today', region: null, runOpen: null };
-const NAV = [['vessel', 'Vessel', 'eye'], ['body', 'Anatomy', 'body'], ['add', 'Log', 'plus'], ['chron', 'Chronicle', 'book'], ['ledger', 'Ledger', 'coin']];
+const NAV = [['vessel', 'Vessel', 'eye'], ['gym', 'Iron', 'gym'], ['add', 'Log', 'plus'], ['ledger', 'Ledger', 'coin'], ['chron', 'Chronicle', 'book']];
 $('nav').innerHTML = NAV.map(([k, n, i]) => k === 'add'
   ? `<button class="add" data-act="add" aria-label="Log something"><span class="o">${icon('plus')}</span></button>`
   : `<button data-act="nav" data-v="${k}">${icon(i)}<span>${n}</span></button>`).join('');
@@ -185,15 +190,16 @@ function render() {
   $('flame').innerHTML = `${icon('flame')}<span>${sk.cur}</span>`;
   $('flame').title = `${sk.cur}-day streak${sk.today ? '' : ' (log today to keep it)'}`;
   $('flame').style.color = sk.today ? 'var(--ochre)' : 'var(--faint)';
-  document.querySelectorAll('#nav [data-v]').forEach(b => { if (b.dataset.v === U.view || (U.view === 'run' && b.dataset.v === 'vessel')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#nav [data-v]').forEach(b => { if (b.dataset.v === U.view || ((U.view === 'run' || U.view === 'body' || U.view === 'soul') && b.dataset.v === 'vessel')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const m = $('main');
-  if (U.view === 'vessel') m.innerHTML = vVessel();
+  if (X.views[U.view]) { m.innerHTML = X.views[U.view].html(); requestAnimationFrame(() => X.views[U.view] && X.views[U.view].after && X.views[U.view].after()); }
+  else if (U.view === 'vessel') m.innerHTML = vVessel();
   else if (U.view === 'body') m.innerHTML = vBody();
   else if (U.view === 'chron') m.innerHTML = vChron();
   else if (U.view === 'ledger') m.innerHTML = vLedger();
   else if (U.view === 'soul') m.innerHTML = vSoul(xp, L);
   else if (U.view === 'run') { const r = st.runs.find(x => x.id === U.runOpen) || activeRun(); if (r) { m.innerHTML = vRun(r); requestAnimationFrame(() => drawRunChart(r)); } else { U.view = 'vessel'; return render(); } }
-  if (U.view === 'ledger') requestAnimationFrame(drawLedger);
+  if (U.view === 'ledger' && !X.views.ledger) requestAnimationFrame(drawLedger);
   checkProgress(L);
 }
 
@@ -229,6 +235,7 @@ function vVessel() {
       </div>
     </div>
   </section>
+  ${X.vessel.map(f => { try { return f(); } catch (err) { console.error(err); return ''; } }).join('')}
   <section class="win sec">
     <div class="wtitle"><h2>Make your mark</h2><span class="dim small">Pick several, log them together</span></div>
     <div class="tiles">${D.ORDER.map(c => `<button class="tile" data-act="add" data-c="${c}" style="--c:${D.CAT[c].col}">${icon(c)}<span>${D.CAT[c].n}</span></button>`).join('')}<button class="tile" data-act="startrun" style="--c:var(--blood2)">${icon('flame')}<span>Session</span></button></div>
@@ -563,6 +570,7 @@ function commit() {
   const made = [];
   SH.basket.forEach(i => { for (let k = 0; k < i.q; k++) made.push(Object.assign({}, i.e, { id: uid() + k, t: t0 + made.length, g }, r && t0 >= r.start ? { run: r.id } : {})); });
   st.entries.push(...made); persist();
+  X.onCommit.forEach(f => { try { f(made); } catch (err) { console.error(err); } });
   const xp = made.reduce((a, e) => a + (D.XP[e.c] || 0), 0);
   closeSheet(); render(); floatXP(xp);
   toast(`Marked ${made.length === 1 ? plainTitle(made[0]) : made.length + ' things'}`, () => { st.entries = st.entries.filter(e => e.g !== g); persist(); render(); });
@@ -573,7 +581,8 @@ function drawCat() {
   const tiles = (list, col) => `<div class="ptiles">${list.map((p, i) => `<button data-act="preset" data-i="${i}" style="--c:${col}">${esc(p.n)}<small>${esc(p.d)}</small></button>`).join('')}</div>`;
   const cost = `<div class="sec" style="max-width:220px"><label for="aCost">Price each, optional</label><input id="aCost" type="number" inputmode="decimal" min="0" step="any" placeholder="€"></div>`;
   let h = '';
-  if (c === 'alc') h = tiles(D.PRE.alc, D.CAT.alc.col) + `<div class="row sec"><input id="aN" placeholder="Something else" style="flex:2"><input id="aStd" type="number" inputmode="decimal" step="any" placeholder="std drinks" style="flex:1" aria-label="Standard drinks"><button data-act="custom">Add</button></div><p class="dim small">1 standard drink = 10 g alcohol.</p>` + cost;
+  if (X.cats[c]) h = X.cats[c].form();
+  else if (c === 'alc') h = tiles(D.PRE.alc, D.CAT.alc.col) + `<div class="row sec"><input id="aN" placeholder="Something else" style="flex:2"><input id="aStd" type="number" inputmode="decimal" step="any" placeholder="std drinks" style="flex:1" aria-label="Standard drinks"><button data-act="custom">Add</button></div><p class="dim small">1 standard drink = 10 g alcohol.</p>` + cost;
   else if (c === 'weed') h = tiles(D.PRE.weed.filter(p => !p.ask), D.CAT.weed.col) + `<div class="row sec"><label for="aMg" style="margin:0">Edible</label><input id="aMg" type="number" inputmode="decimal" value="10" style="width:90px" aria-label="mg THC"><span class="dim">mg THC</span><button data-act="edible">Add edible</button></div><p class="dim small">Edibles take 30 to 120 minutes. Wait before more.</p>` + cost;
   else if (c === 'nic') h = tiles(D.PRE.nic, D.CAT.nic.col) + cost;
   else if (c === 'bev') h = tiles(D.PRE.bev, D.CAT.bev.col) + `<div class="row sec"><input id="aN" placeholder="Something else" style="flex:2"><input id="aMl" type="number" inputmode="numeric" placeholder="ml" style="flex:1" aria-label="Millilitres"><button data-act="custom">Add</button></div>`;
@@ -627,6 +636,7 @@ function drawCat() {
       <div class="chips sec" id="mTags">${D.TAGS.map(x => `<button class="chip" data-act="tag" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('')}</div>
       <div class="sec"><textarea id="aNote" placeholder="What is going on in there"></textarea></div><div class="sec"><button class="full" data-act="mindadd">Add to basket</button></div>`;
   b.innerHTML = h;
+  if (X.cats[c] && X.cats[c].bind) X.cats[c].bind(b);
   if (c === 'gym' && SH.gym === 'strength') setRow();
   betNet();
 }
@@ -700,6 +710,7 @@ document.addEventListener('click', e => {
     case 'wipe': sheet(`<h2>Erase everything?</h2><p class="dim">Every mark, session and deed on this device. There is no undo. Copy a backup first if you might want it back.</p><div class="row sec"><button class="red" data-act="wipeyes">Erase</button><button data-act="close">Keep it</button></div>`); break;
     case 'wipeyes': st = { entries: [], runs: [], ach: {}, lvlSeen: 1 }; persist(); closeSheet(); go('vessel'); break;
     case 'lvlclose': $('lvl').classList.remove('on'); break;
+    default: if (X.acts[a]) X.acts[a](b, e);
   }
 });
 $('soul').onclick = () => go('soul');
@@ -775,6 +786,11 @@ function checkProgress(L) {
 setInterval(() => { if (U.view === 'run') { const r = st.runs.find(x => x.id === U.runOpen); if (r && !r.end && $('clock')) { $('clock').textContent = clock(now() - r.start); drawRunChart(r); } } }, 30000);
 
 addEventListener('claude:export', ev => ev.detail.setRows('#chronList', E().slice().sort((a, b) => b.t - a.t).map(e => ({ When: new Date(e.t).toLocaleString(), Kind: D.CAT[e.c]?.n || e.c, What: plainTitle(e), Details: describe(e)[1].replace(/<[^>]+>/g, ''), Note: e.note || '' }))));
+
+/* public API for extension files */
+window.DG = { get st() { return st; }, set st(v) { st = v; }, E, U, D, X, $, esc, uid, pad, now, DAY, hm, sod, dkey, dlabel, num, eur, localDT, fromDT, icon, durw, plural, vib,
+  persist, render, go, toast, floatXP, sheet, closeSheet, chipSel, picked, rng, toBasket, describe, plainTitle, fxKey, regionMap, keysOf, dayEntries, activeRun, lastOf, daysSince, openAdd, copy };
+X.migrate.forEach(f => { try { f(st); } catch (err) { console.error(err); } });
 
 const boot = d => { if (d && d.view) Object.assign(U, d); render(); };
 window.claude?.hot?.snapshot?.(() => ({ view: U.view, chron: U.chron, bodyK: U.bodyK, runOpen: U.runOpen }));
