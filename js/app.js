@@ -65,11 +65,14 @@ function fxKey(e) {
   }
   return null;
 }
+const PLATE_MODES = [['vessel', 'The vessel'], ['body', 'Anatomy'], ['gym', 'Iron']];
+const plateOf = m => { const k = (st.plates || {})[m]; return Plates.STYLES[k] ? k : 'painted'; };
+const plate = (m, map, o) => Plates.svg(plateOf(m), map, o);
 function regionMap(keys) {
   const acc = {};
   keys.forEach(k => (D.FX[k]?.fx || []).forEach(([r, s]) => { acc[r] = acc[r] || { u: 0, d: 0, z: 0 }; s > 0 ? acc[r].u++ : s < 0 ? acc[r].d++ : acc[r].z++; }));
   const m = {};
-  Object.entries(acc).forEach(([r, a]) => { m[r] = a.u && a.d ? 0 : a.u ? 1 : a.d ? -1 : 0; });
+  Object.entries(acc).forEach(([r, a]) => { m[r] = a.u && a.d ? 0 : a.u ? a.u : a.d ? -a.d : 0; }); // size = how many things hit it
   return m;
 }
 const keysOf = es => [...new Set(es.map(fxKey).filter(Boolean))];
@@ -214,7 +217,7 @@ function vVessel() {
   <section class="hero">
     <div class="win">
       <div class="wtitle"><h1 class="flick">The vessel</h1><span class="dim">${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }))}</span></div>
-      <div class="figwrap" data-act="figtap">${Body.svg(map, { labels: true })}</div>
+      <div class="figwrap" data-act="figtap">${plate('vessel', map, { labels: true })}</div>
       <p class="dim small" style="text-align:center;margin:0">${today.length ? `What today has done to you. Green helps, red costs, amber both. Tap an organ.` : 'Nothing marked today. The vessel waits.'}</p>
     </div>
     <div class="grid" style="align-content:start">
@@ -284,7 +287,7 @@ function vBody() {
   <section class="hero">
     <div class="win">
       <div class="wtitle"><h1>${esc(title)}</h1>${U.region ? `<button class="sm" data-act="region" data-r="">Show all organs</button>` : ''}</div>
-      <div class="figwrap" data-act="figtap">${Body.svg(map, { labels: true, sel: U.region })}</div>
+      <div class="figwrap" data-act="figtap">${plate('body', map, { labels: true, sel: U.region })}</div>
     </div>
     <div class="grid" style="align-content:start">
       <div class="win">
@@ -389,11 +392,27 @@ function vSoul(xp, L) {
   </section>
   <section class="win sec"><div class="wtitle"><h2>Deeds</h2><span class="pix" style="font-size:22px;color:var(--gold)">${Object.keys(st.ach).length}/${D.ACH.length}</span></div>
     <div class="ach">${D.ACH.map(a => `<div class="${st.ach[a.id] ? 'got' : ''}"><b>${esc(a.n)}</b><span>${esc(a.d)}${st.ach[a.id] ? `<br>${esc(new Date(st.ach[a.id]).toLocaleDateString())}` : ''}</span></div>`).join('')}</div></section>
+  <section class="win sec"><div class="wtitle"><h2>The plates</h2><button class="sm ghost" data-act="platepeek">See every pose</button></div>
+    <p class="dim small">Which anatomical print shows your body, per screen. The pose changes with what hurts. Prints from the Wellcome Collection, public domain.</p>
+    ${PLATE_MODES.map(([m, n]) => `<h3 class="sec">${n}</h3><div class="plpick">${Plates.list.map(x => `<button class="${plateOf(m) === x.k ? 'on' : ''}" data-act="platepick" data-m="${m}" data-s="${x.k}" aria-pressed="${plateOf(m) === x.k}"><img src="${Plates.STYLES[x.k].poses.stand.img}" alt="" loading="lazy"><b>${esc(x.n)}</b></button>`).join('')}</div>`).join('')}
+  </section>
   <section class="win sec"><h2>Your data</h2>
     <p class="dim small">Everything lives on this device only. Copy it to move it to another phone or keep a backup.</p>
     <div class="row"><button data-act="export">Copy backup</button><button data-act="csv">Copy as spreadsheet (CSV)</button><button data-act="import">Restore from backup</button><button class="ghost" data-act="wipe" style="margin-left:auto">Erase everything</button></div>
   </section>`;
 }
+
+/* ---------- plate settings ---------- */
+X.acts.platepick = b => { st.plates = Object.assign({}, st.plates, { [b.dataset.m]: b.dataset.s }); persist(); render(); toast(`${PLATE_MODES.find(x => x[0] === b.dataset.m)[1]}: ${Plates.STYLES[b.dataset.s].n}`); };
+X.acts.platepeek = (b) => {
+  const k = b.dataset.s || plateOf('vessel'), S = Plates.STYLES[k];
+  const demo = { stand: { heart: 1, lungs: 1, gut: 1, brain: 1 }, head: { brain: -3, eyes: -2, mouth: -1 }, gut: { liver: -3, stomach: -2, gut: -1, kidneys: -1 }, ruin: { brain: -3, eyes: -2, mouth: -1, lungs: -2, heart: -2, liver: -3, stomach: -2, gut: -2, kidneys: -2, skin: -1 }, iron: { chest: 2, arms: 2, shoulders: 1, legs: 1, core: 1, heart: 1 } };
+  const why = { stand: 'A calm day', head: 'When the head takes the worst of it', gut: 'When the organs pay', ruin: 'When everything is hurt at once', iron: 'After a strong day of training' };
+  sheet(`<div class="wtitle"><h2>${esc(S.n)}</h2><button class="sm" data-act="close">Close</button></div>
+    <div class="plpick sm">${Plates.list.map(x => `<button class="${x.k === k ? 'on' : ''}" data-act="platepeek" data-s="${x.k}"><b>${esc(x.n)}</b></button>`).join('')}</div>
+    <p class="dim small">${esc(S.d)}. The pose is chosen from which parts are hurt.</p>
+    ${Object.keys(Plates.POSES).map(ps => `<h3 class="sec">${esc(why[ps])}</h3>${S.poses[ps] ? Plates.svg(k, demo[ps], { pose: ps, labels: true }) : `<p class="dim small">No print for this yet; the standing figure is used.</p>`}`).join('')}`);
+};
 
 /* ---------- Sessions ---------- */
 function runEntries(r) { return E().filter(e => e.run === r.id).sort((a, b) => a.t - b.t); }
@@ -786,7 +805,7 @@ addEventListener('claude:export', ev => ev.detail.setRows('#chronList', E().slic
 
 /* public API for extension files */
 window.DG = { get st() { return st; }, set st(v) { st = v; }, E, U, D, X, $, esc, uid, pad, now, DAY, hm, sod, dkey, dlabel, num, eur, localDT, fromDT, icon, durw, plural, vib,
-  persist, render, go, toast, floatXP, sheet, closeSheet, chipSel, picked, rng, toBasket, describe, plainTitle, fxKey, regionMap, keysOf, dayEntries, activeRun, lastOf, daysSince, openAdd, copy };
+  plate, plateOf, persist, render, go, toast, floatXP, sheet, closeSheet, chipSel, picked, rng, toBasket, describe, plainTitle, fxKey, regionMap, keysOf, dayEntries, activeRun, lastOf, daysSince, openAdd, copy };
 X.migrate.forEach(f => { try { f(st); } catch (err) { console.error(err); } });
 
 const boot = d => { if (d && d.view) Object.assign(U, d); render(); if (!st.seenIntro && !E().length) intro(); };

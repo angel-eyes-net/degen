@@ -130,3 +130,5 @@
 .gyagg b{font-weight:400;font-size:20px;white-space:nowrap;color:var(--bone)}
 
 .gymus div.rest{border-color:var(--line,#3a3128);opacity:.75}
+@media (max-width:700px){.gyflesh{grid-template-columns:1fr}.gyflesh .gymus{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.gyflesh .gymus b{font-size:13px;letter-spacing:0}}

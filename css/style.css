@@ -296,8 +296,8 @@ svg.plate{width:100%;height:auto;display:block;isolation:isolate;background:#0b0
 .plate .stain{mix-blend-mode:color;opacity:.9}
 .plate .core{mix-blend-mode:soft-light}
 .plate .core .st2{opacity:.55}
-.plate .prg.skin .stain{opacity:.4}.plate .prg.skin .core{display:none}
-.plate .prg.up .st,.plate .prg.up .st2{fill:#9fca3c}
+.plate .prg.skin .stain,.plate .prg.fb .stain{opacity:.38}.plate .prg.skin .core,.plate .prg.fb .core{display:none}
+.plate .prg.up .st,.plate .prg.up .st2{fill:#93bd3a}.plate .prg.up .stain{opacity:.72}
 .plate .prg.down .st,.plate .prg.down .st2{fill:#e0261a}
 .plate .prg.mid .st,.plate .prg.mid .st2{fill:#e2a02a}
 .plate .prg.down .core .st2{opacity:.8}
@@ -312,3 +312,19 @@ svg.plate{width:100%;height:auto;display:block;isolation:isolate;background:#0b0
 .plate .vit text{font-family:'IM Fell English',serif;font-style:italic;fill:#3a200c;opacity:.7}
 @media (prefers-reduced-motion:no-preference){.plate .prg.down .core{animation:plthrob 2.4s ease-in-out infinite}}
 @keyframes plthrob{50%{opacity:.35}}
+.plate .drip{fill:#7a0d08;transform-box:fill-box;transform-origin:top}.plate .drip path{stroke:#1c0201;stroke-width:.5;vector-effect:non-scaling-stroke}
+.plate .crack{fill:none;stroke:#120806;stroke-width:2.2;stroke-linecap:round;opacity:.85}
+.plate .prg.s2 .stain{opacity:.95}.plate .prg.s3 .core .st2{opacity:.95}
+@media (prefers-reduced-motion:no-preference){
+  .plate .drip{animation:pldrip 5s ease-in infinite;animation-delay:var(--d,0s)}
+  svg.plate.ruin{animation:pltremble 7s steps(1) infinite}
+}
+@keyframes pldrip{0%{transform:scaleY(.25)}70%{transform:scaleY(1)}100%{transform:scaleY(1.05);opacity:.85}}
+@keyframes pltremble{0%,100%{transform:none}91%{transform:translate(1px,-1px)}93%{transform:translate(-1px,1px)}95%{transform:none}}
+.plpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.plpick button{display:grid;gap:4px;padding:4px;min-height:0;text-transform:none;letter-spacing:0;font-family:var(--sc,serif);font-size:13px;line-height:1.15;background:#0e0c0a;border:1px solid var(--edge2,#3a3128)}
+.plpick button img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;display:block;filter:saturate(.85)}
+.plpick button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.plpick button.on b{color:var(--gold)}
+.plpick.sm{margin-bottom:8px}.plpick.sm button{padding:8px 4px}
+.figwrap svg.plate,.gyfig svg.plate{max-width:520px;margin:0 auto}

@@ -218,7 +218,7 @@ function vOverview() {
   const km = thisWeek.reduce((a, e) => a + (+e.km || 0), 0), cardio = thisWeek.filter(e => e.kind !== 'strength').length;
   const rs = routines();
   const ms = muscleState(), anyStr = strE().length > 0;
-  const map = {}; if (anyStr) GROUPS.forEach(([k]) => { if (k === 'back') return; const s = ms.sets[k] || 0; if (s >= 6) map[k] = 1; else if (s > 0) map[k] = 0; });
+  const map = {}; if (anyStr) GROUPS.forEach(([k]) => { if (k === 'back') return; const s = ms.sets[k] || 0; if (s >= 12) map[k] = 2; else if (s >= 6) map[k] = 1; else if (s > 0) map[k] = 0; });
   const B = bests(strE()), freq = {};
   strE().forEach(e => new Set(setsOf(e).map(s => norm(s.x))).forEach(k => { freq[k] = (freq[k] || 0) + 1; }));
   const recs = Object.entries(B).filter(([k, b]) => b.kg > 0 || b.reps > 0).sort((a, b) => (freq[b[0]] || 0) - (freq[a[0]] || 0));
@@ -254,7 +254,7 @@ function vOverview() {
   <section class="grid g2 sec">
     <div class="win">
       <div class="wtitle"><h2>The flesh</h2><span class="dim small">last 7 days</span></div>
-      ${anyStr ? `<div class="gyflesh"><div class="gyfig">${Body.svg(map, { labels: true })}</div>
+      ${anyStr ? `<div class="gyflesh"><div class="gyfig">${DG.plate('gym', map, { labels: true })}</div>
         <div class="gymus">${GROUPS.map(([k, n]) => { const s = ms.sets[k] || 0, l = ms.last[k]; const cls = s >= 6 ? 'up' : s > 0 ? 'mid' : 'rest'; return `<div class="${cls}"><b>${n}</b><span class="pix">${num(s)}</span><small>${l ? (s ? 'sets' : 'resting ' + Math.floor((DG.sod(t) - DG.sod(l)) / DG.DAY) + ' d') : 'not yet'}</small></div>`; }).join('')}</div></div>
         ${(() => { const idle = GROUPS.filter(([k]) => !(ms.sets[k] > 0)).map(x => x[1]); return idle.length ? `<p class="dim small sec">Resting this week: ${idle.join(', ')}.</p>` : `<p class="dim small sec">Every part of the flesh has worked this week.</p>`; })()}`
         : `<p class="empty">Train once and the figure shows which muscles you have worked this week.</p>`}

@@ -2,14 +2,13 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"><style>body{padding:12px}.opt{margin:0 0 18px}.opt h2{margin:0 0 6px}</style></head>
 <body><div id="o"></div>
-<script src="js/data.js"></script><script src="js/body.js"></script><script src="js/plates.js"></script>
+<script src="js/data.js"></script><script src="js/plates.js"></script>
 <script>
 const q=new URLSearchParams(location.search), dbg=q.has('debug'), only=q.get('s');
 const all={};['brain','eyes','mouth','lungs','heart','liver','stomach','gut','kidneys','skin','bones','chest','shoulders','arms','core','legs'].forEach((k,i)=>all[k]=[1,-1,0][i%3]);
-const day={brain:-1,eyes:-1,liver:-1,stomach:-1,heart:0,lungs:-1,gut:1,chest:1,arms:1,shoulders:0,kidneys:-1};
+const day={brain:-2,eyes:-1,liver:-3,stomach:-1,heart:0,lungs:-1,gut:1,chest:1,arms:1,shoulders:0,kidneys:-1};
 const m=dbg?all:day;
-let h='';
-(only?[only]:Plates.list.map(x=>x.k)).forEach(k=>{h+=`<section class="win opt"><h2>${Plates.P[k].n}</h2>${Plates.svg(k,m,{labels:true,sel:q.get('sel')||undefined})}</section>`});
-if(!only||only==='vector') h+=`<section class="win opt"><h2>Current</h2><div class="fig">${Body.svg(m,{labels:true})}</div></section>`;
+let h='';const pose=q.get('pose');
+(only?[only]:Plates.list.map(x=>x.k)).forEach(k=>{(pose==='all'?Object.keys(Plates.STYLES[k].poses):[pose||null]).forEach(ps=>{h+=`<section class="win opt"><h2>${Plates.STYLES[k].n}${ps?' · '+ps:''}</h2>${Plates.svg(k,m,{labels:true,sel:q.get('sel')||undefined,pose:ps||undefined})}</section>`})});
 document.getElementById('o').innerHTML=h;
 </script></body></html>
