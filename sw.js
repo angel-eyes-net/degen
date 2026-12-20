@@ -9,6 +9,7 @@ const SHELL = [
   './css/gym.css',
   './js/data.js',
   './js/plates.js',
+  './js/poses.js',
   './img/plates/painted.jpg',
   './js/ledger.js',
   './js/gym.js',

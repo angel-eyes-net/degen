@@ -2,7 +2,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"><style>body{padding:12px}.opt{margin:0 0 18px}.opt h2{margin:0 0 6px}</style></head>
 <body><div id="o"></div>
-<script src="js/data.js"></script><script src="js/plates.js"></script>
+<script src="js/data.js"></script><script src="js/plates.js"></script><script src="js/poses.js"></script>
 <script>
 const q=new URLSearchParams(location.search), dbg=q.has('debug'), only=q.get('s');
 const all={};['brain','eyes','mouth','lungs','heart','liver','stomach','gut','kidneys','skin','bones','chest','shoulders','arms','core','legs'].forEach((k,i)=>all[k]=[1,-1,0][i%3]);

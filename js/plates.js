@@ -156,5 +156,5 @@ ${lab}
     const k = STYLES[style] ? style : 'painted', st = STYLES[k], pose = pickPose(k, map || {}, o.pose);
     return render(st.poses[pose], map, Object.assign({ style: k, cap: st.n }, o), st);
   }
-  return { svg, render, pickPose, score, STYLES, POSES, list: Object.keys(STYLES).map(k => ({ k, n: STYLES[k].n, d: STYLES[k].d, poses: () => Object.keys(STYLES[k].poses) })) };
+  return { svg, render, pickPose, score, STYLES, POSES, add: (style, pose, e) => { if (STYLES[style]) STYLES[style].poses[pose] = e; }, list: Object.keys(STYLES).map(k => ({ k, n: STYLES[k].n, d: STYLES[k].d, poses: () => Object.keys(STYLES[k].poses) })) };
 })();
