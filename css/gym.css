@@ -1,0 +1,130 @@
+/* Degen: Iron (gym tab) */
+.gyhero{background:linear-gradient(180deg,rgba(48,30,22,.95),rgba(20,15,12,.97))}
+.gyhead{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center}
+.gyhead .figs{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.gyhead .stat b{font-size:36px}
+.gyring{--p:0;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;position:relative;
+  background:radial-gradient(circle,#0e0b09 58%,transparent 59%),conic-gradient(var(--blood2) calc(var(--p)*360deg),#241d17 0);box-shadow:0 0 0 2px var(--edge),inset 0 0 18px #000}
+.gyring b{font-size:46px;line-height:.9;color:var(--bone)}
+.gyring b small{font-size:24px;color:var(--dim)}
+.gyring span{font-size:13px;color:var(--dim)}
+.gyweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.gyweek span{display:grid;justify-items:center;gap:3px;font-family:var(--sc);font-size:14px;color:var(--dim)}
+.gyweek i{width:100%;height:16px;border:1px solid var(--edge2);background:#0e0c0a}
+.gyweek .on i{background:linear-gradient(#d24a3c,#7a150f);border-color:#d24a3c;box-shadow:0 0 8px rgba(210,74,60,.35)}
+.gyweek .now{color:var(--bone)}
+.gyweek .now i{outline:1px solid var(--bone);outline-offset:1px}
+.gyweek .fut i{opacity:.45}
+.gyok{color:var(--gold);font-family:var(--serif);font-style:italic;margin-bottom:0}
+.gycta{display:grid;gap:8px}
+.gybig{min-height:64px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1}
+.gybig svg.i{width:26px;height:26px;stroke:#f6e9d6;display:none}
+.gybig small{font-family:var(--body);font-size:14px;opacity:.85}
+
+.gyroutines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.gyrt{display:grid;grid-template-columns:minmax(0,1fr) 48px;border:1px solid var(--edge);background:#0f0d0b}
+.gyrt.next{border-color:var(--blood2)}
+.gyrtgo{border:0;border-radius:0;box-shadow:none;background:none;min-height:64px;text-align:left;display:grid;align-content:center;padding:6px 12px;position:relative}
+.gyrtgo b{font-family:var(--sc);font-weight:400;font-size:21px;line-height:1.1}
+.gyrtgo small{font-family:var(--body);font-size:13px;color:var(--dim)}
+.gyrtgo em{position:absolute;top:6px;right:8px;font-style:normal;font-family:var(--pix);font-size:16px;color:var(--blood2);letter-spacing:.08em;text-transform:uppercase}
+.gyrted{border:0;border-left:1px solid var(--edge);border-radius:0;box-shadow:none;background:none;padding:0;color:var(--dim)}
+
+.gyflesh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.gyfig .fig{max-height:320px}
+.gymus{display:grid;gap:5px}
+.gymus div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;border-left:3px solid var(--edge2);padding:3px 8px;background:#0f0d0b}
+.gymus div.up{border-color:var(--rot)}.gymus div.mid{border-color:var(--ochre)}.gymus div.down{border-color:var(--blood2)}
+.gymus b{font-family:var(--sc);font-weight:400;font-size:17px}
+.gymus .pix{font-size:22px;line-height:1;text-align:right}
+.gymus small{grid-column:1/3;font-size:12px;color:var(--dim);margin-top:-2px}
+.gymus .down small{color:var(--blood2)}
+
+.gyrecs{display:grid;gap:6px}
+.gyrecs button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;text-align:left;min-height:48px;padding:4px 12px;background:#0f0d0b;border-color:var(--edge);box-shadow:none;font-family:var(--sc)}
+.gyrecs button span{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gyrecs button b{font-weight:400;font-size:24px;color:var(--gold);text-align:right;grid-row:1/3;grid-column:2;align-self:center}
+.gyrecs button small{font-family:var(--body);font-size:13px;color:var(--dim)}
+
+.gychart{width:100%;height:190px;display:block}
+.gychart.sm{height:140px}
+#gHist{height:170px}
+
+/* live training */
+.gylive{position:relative}
+.gyclock{font-size:clamp(64px,19vw,110px);line-height:.9;color:var(--bone);text-align:center;margin:6px 0 4px;text-shadow:0 0 18px rgba(210,74,60,.25)}
+.gyex{padding:12px}
+.gyexh{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.gyexn{background:none;border:0;box-shadow:none;padding:0;text-align:left;font-family:var(--serif);font-size:23px;min-height:44px;color:var(--bone);text-decoration:underline dotted var(--edge2);text-underline-offset:4px}
+.gyset{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 72px 46px;gap:6px;align-items:center;padding:4px 0}
+.gyset input{padding:6px 8px;min-height:44px;text-align:center;font-family:var(--pix);font-size:22px}
+.gyset .gyn{font-size:22px;color:var(--dim);text-align:center}
+.gyprev{font-family:var(--pix);font-size:18px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gyth{padding:0}
+.gyth span{font-size:12px;color:var(--faint);font-family:var(--sc);text-align:center}
+.gyth span:nth-child(2){text-align:left}
+.gyck{min-height:44px;padding:0;font-size:22px;color:var(--faint);background:#0f0d0b;border-color:var(--edge)}
+.gyck[aria-pressed=true]{background:linear-gradient(#5c7034,#2c331b);border-color:var(--rot);color:#e6f0c8}
+.gyset.done input{border-color:#3e4824;background:#12140c;color:#c8d79a}
+.gyset.done .gyn{color:#b8c784}
+.gypr{font-style:normal;font-family:var(--pix);font-size:16px;color:#1a1206;background:var(--gold);padding:0 4px;margin-left:4px;text-transform:uppercase}
+
+.gyrest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom,0px));z-index:29;width:min(560px,calc(100% - 20px));
+  display:none;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:8px 10px 8px 14px;
+  background:linear-gradient(#1c1410,#0b0908);border:2px solid var(--edge2);box-shadow:0 8px 24px #000}
+.gyrest.on{display:grid}
+.gyrest small{display:block;font-family:var(--sc);font-size:15px;color:var(--dim);line-height:1}
+.gyrest b{display:block;font-weight:400;font-size:46px;line-height:.9;color:var(--bone)}
+.gyrest button{min-height:44px;padding:0 10px}
+.gyrest.over{border-color:var(--blood2);background:linear-gradient(#4a120c,#1a0806)}
+.gyrest.over small{color:#ffb3a6}
+.gyrest.over b{color:var(--blood2)}
+.wrap:has(.gyrest.on) main{padding-bottom:84px}
+
+.gyprs{border:1px solid var(--gold);background:linear-gradient(#2a2110,#120f09);padding:12px}
+.gyprs h3{color:var(--gold);margin-bottom:6px}
+.gyprs div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:4px 0;border-top:1px dashed #4a3a1a}
+.gyprs div b{font-family:var(--sc);font-weight:400;font-size:18px}
+.gyprs div .pix{font-size:22px;color:var(--gold);text-align:right}
+.gyprs div small{grid-column:1/3;font-size:13px;color:var(--dim)}
+
+.gyprb{position:fixed;z-index:62;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(420px,calc(100% - 28px));text-align:center;
+  padding:12px 16px;border:2px solid var(--gold);background:radial-gradient(circle at 50% 0,#3a2a10,#0e0b07 75%);box-shadow:0 0 30px rgba(210,166,74,.35),0 8px 24px #000;pointer-events:none}
+.gyprb small{display:block;font-family:var(--pix);font-size:20px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.gyprb b{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
+
+.gyhist{display:grid;gap:2px;max-height:280px;overflow:auto}
+.gyhist div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:5px 0;border-top:1px dashed var(--edge);font-size:15px}
+.gyhist time{font-size:19px;color:var(--dim)}
+.gylifts{max-height:46vh;overflow:auto}
+.gyrex{display:grid;gap:4px}
+.gyrex div{display:grid;grid-template-columns:24px minmax(0,1fr) 44px 44px;gap:6px;align-items:center;border:1px solid var(--edge);background:#0f0d0b;padding:2px 2px 2px 8px}
+.gyrex .pix{font-size:20px;color:var(--dim)}
+.gyrex b{font-weight:400}
+.gyrex button{min-height:40px;padding:0}
+.gyrex button[disabled]{opacity:.3}
+
+@media(max-width:420px){
+  .gyhead{grid-template-columns:100px minmax(0,1fr);gap:12px}
+  .gyring{width:100px;height:100px}
+  .gyring b{font-size:40px}
+  .gyhead .stat b{font-size:30px}
+  .gyhead .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .gyhead .figs .stat:last-child{grid-column:1/3}
+  .gyflesh{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .gyrest.over{animation:gyflash 1s steps(2) 6}
+  @keyframes gyflash{50%{border-color:var(--gold)}}
+  .gyprb{animation:gyrise 3.6s ease-out forwards}
+  @keyframes gyrise{0%{opacity:0;transform:translate(-50%,-14px) scale(.96)}10%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
+  .gyck[aria-pressed=true]{animation:gypop .25s ease-out}
+  @keyframes gypop{50%{transform:scale(1.12)}}
+}
+.gychart#gVol{height:200px}
+.gysum{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px}
+.gysum .stat b{font-size:clamp(26px,8vw,40px);white-space:nowrap}
+.gyagg{display:grid;gap:0}
+.gyagg div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed var(--edge)}
+.gyagg span{font-family:var(--sc);font-size:18px}
+.gyagg b{font-weight:400;font-size:20px;white-space:nowrap;color:var(--bone)}

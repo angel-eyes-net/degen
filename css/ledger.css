@@ -52,3 +52,4 @@
 #xFix[aria-pressed=true]{background:#2a2110;border-color:var(--gold);color:var(--gold)}
 .lmonths .lb,.lweek .lb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
 .log time small{display:block;font-family:var(--sc);font-size:13px;line-height:1}
+.lamt .xph{display:inline-block;width:34px}

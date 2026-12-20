@@ -130,6 +130,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .fig .rg.up .f:not(.eyeb):not(.fas){fill:#62702f}
 .fig .rg.down .f:not(.eyeb):not(.fas){fill:#c0352a}
 .fig .rg.mid .f:not(.eyeb):not(.fas){fill:#b07a26}
+.fig .rg.mus.up .f:not(.eyeb):not(.fas){fill:#4b5226}
+.fig .rg.mus.down .f:not(.eyeb):not(.fas){fill:#7e1f17}
+.fig .rg.mus.mid .f:not(.eyeb):not(.fas){fill:#6a4320}
 .fig .fas{stroke:#1a0a08;stroke-width:1}.fig .skin.up .fas{stroke:#8a9a4a;stroke-width:3}.fig .skin.down .fas{stroke:#d24a3c;stroke-width:3}.fig .skin.mid .fas{stroke:#c08a34;stroke-width:3}
 .fig .gut.up .si,.fig .gut.up .colon{stroke:#7a8a3c}.fig .gut.down .si,.fig .gut.down .colon{stroke:#c0352a}.fig .gut.mid .si,.fig .gut.mid .colon{stroke:#b07a26}
 .fig .bones.up .bone{stroke:#a9bb6a}.fig .bones.down .bone{stroke:#e0513f}.fig .bones.mid .bone{stroke:#d6a04a}
@@ -268,3 +271,21 @@ button svg.i{width:22px;height:22px;vertical-align:-5px}
 .organ summary{min-height:48px;justify-content:space-between;gap:8px;color:var(--bone);font-family:var(--sc);font-size:19px}
 .organ summary span{font-family:var(--body);font-size:14px;color:var(--dim)}
 .organ[open]{padding-bottom:10px}
+.tap{cursor:pointer}
+.tap:hover span{text-decoration:underline;text-decoration-color:var(--edge2)}
+.clean{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.clean div{border:1px solid var(--edge);background:#0f0d0b;padding:10px;position:relative;overflow:hidden}
+.clean b{display:block;font-size:44px;line-height:.9;color:var(--c)}
+.clean span{display:block;font-family:var(--sc);font-size:16px}
+.clean small{color:var(--dim);font-size:13px}
+.clean i{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
+.pat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pat p{margin:0 0 4px;font-family:var(--sc);font-size:17px}
+.pb{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;color:var(--dim);margin-top:3px}
+.pb i{display:block;height:14px;min-width:2px}
+.pb em{font-style:normal;font-size:20px;text-align:right;color:var(--bone)}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.wk div{border:1px solid var(--edge);background:#0f0d0b;padding:8px 10px;display:grid;grid-template-columns:1fr auto;align-items:end}
+.wk span{grid-column:1/-1;font-size:14px;color:var(--dim)}
+.wk b{font-size:34px;line-height:1;font-weight:400}
+.wk em{font-style:normal;font-size:18px}

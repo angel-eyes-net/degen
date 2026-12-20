@@ -196,10 +196,8 @@ function render() {
   else if (U.view === 'vessel') m.innerHTML = vVessel();
   else if (U.view === 'body') m.innerHTML = vBody();
   else if (U.view === 'chron') m.innerHTML = vChron();
-  else if (U.view === 'ledger') m.innerHTML = vLedger();
   else if (U.view === 'soul') m.innerHTML = vSoul(xp, L);
   else if (U.view === 'run') { const r = st.runs.find(x => x.id === U.runOpen) || activeRun(); if (r) { m.innerHTML = vRun(r); requestAnimationFrame(() => drawRunChart(r)); } else { U.view = 'vessel'; return render(); } }
-  if (U.view === 'ledger' && !X.views.ledger) requestAnimationFrame(drawLedger);
   checkProgress(L);
 }
 
@@ -235,6 +233,7 @@ function vVessel() {
       </div>
     </div>
   </section>
+  ${weekCard()}
   ${X.vessel.map(f => { try { return f(); } catch (err) { console.error(err); return ''; } }).join('')}
   <section class="win sec">
     <div class="wtitle"><h2>Make your mark</h2><span class="dim small">Pick several, log them together</span></div>
@@ -247,12 +246,21 @@ function vVessel() {
   <footer class="f">Degen is a private diary, kept only on this device. It is not medical advice. Emergencies: call <b>112</b>. Drug info and testing in the Netherlands: <a href="https://www.drugsinfo.nl" target="_blank" rel="noopener">drugsinfo.nl</a> or the Drugs Infolijn, 0900-1995. Gambling help: <a href="https://www.loketkansspel.nl" target="_blank" rel="noopener">loketkansspel.nl</a>.</footer>`;
 }
 
+function weekCard() {
+  const t = sod(now()) + DAY, w = E().filter(e => e.t >= t - 7 * DAY), p = E().filter(e => e.t >= t - 14 * DAY && e.t < t - 7 * DAY);
+  if (!w.length && !p.length) return '';
+  const f = (l, c, fn) => l.filter(e => e.c === c).reduce((a, e) => a + (fn ? fn(e) : 1), 0);
+  const md = l => { const m = l.filter(e => e.c === 'mind'); return m.length ? m.reduce((a, e) => a + e.mood, 0) / m.length : null; };
+  const rows = [['Trainings', f(w, 'gym'), f(p, 'gym'), 1], ['Std drinks', f(w, 'alc', e => e.std || 0), f(p, 'alc', e => e.std || 0), -1], ['Weed hits', f(w, 'weed', e => e.std || 0), f(p, 'weed', e => e.std || 0), -1], ['Other doses', f(w, 'drug'), f(p, 'drug'), -1], ['Good meals', w.filter(e => e.c === 'food' && e.q === 'clean').length, p.filter(e => e.c === 'food' && e.q === 'clean').length, 1], ['Average mood', md(w), md(p), 1]].filter(r => r[1] || r[2]);
+  return `<section class="win sec"><div class="wtitle"><h2>The last seven days</h2><span class="dim small">vs the seven before</span></div><div class="wk">${rows.map(([n, a, b, good]) => { const d = (a ?? 0) - (b ?? 0), ok = d * good > 0, bad = d * good < 0; return `<div><span>${n}</span><b class="pix">${a == null ? '–' : num(a)}</b><em class="pix" style="color:${ok ? '#b8c784' : bad ? 'var(--blood2)' : 'var(--dim)'}">${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${b == null ? '–' : num(Math.abs(d))}</em></div>`; }).join('')}</div></section>`;
+}
+
 function logItems(list, opts = {}) {
   return list.map(e => {
     const [a, b] = describe(e);
     const extra = e.c === 'mind' ? `${(e.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}${e.note ? `<div class="sub">${esc(e.note)}</div>` : ''}`
       : e.note ? `<div class="sub">${esc(e.note)}</div>` : '';
-    return `<li style="--c:${D.CAT[e.c]?.col || 'var(--dim)'}">${icon(e.c)}<time>${hm(e.t)}</time><div><span>${esc(a)}</span>${b ? `<div class="sub">${e.c === 'bet' || e.c === 'gym' ? b : esc(b)}</div>` : ''}${extra}</div><button class="x" data-act="del" data-id="${esc(e.id)}" aria-label="Remove ${esc(a)}">✕</button></li>`;
+    return `<li style="--c:${D.CAT[e.c]?.col || 'var(--dim)'}">${icon(e.c)}<time>${hm(e.t)}</time><div class="tap" data-act="edit" data-id="${esc(e.id)}" role="button" tabindex="0"><span>${esc(a)}</span>${b ? `<div class="sub">${e.c === 'bet' || e.c === 'gym' ? b : esc(b)}</div>` : ''}${extra}</div><button class="x" data-act="del" data-id="${esc(e.id)}" aria-label="Remove ${esc(a)}">✕</button></li>`;
   }).join('');
 }
 
@@ -331,6 +339,7 @@ function vChron() {
     <label class="sec">Last ${weeks} weeks, Monday on top</label>
     <div class="heat">${cells}</div>
   </section>
+  ${cat === 'all' ? chronExtras() : ''}
   ${ranks.length ? `<section class="win sec"><h2>Most often</h2><div class="rank sec">${ranks.map(([n, v]) => `<div><span class="b" style="--c:${D.CAT[v.c].col}"><i style="width:${v.n / maxR * 100}%"></i><span>${esc(n)}</span></span><em>${v.n}×</em></div>`).join('')}</div></section>` : ''}
   ${runs.length && (cat === 'all') ? `<section class="win sec"><h2>Sessions and benders</h2><ul class="log sec">${runs.slice(0, 12).map(r => `<li style="--c:var(--blood2)">${icon('flame')}<time>${esc(new Date(r.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</time><div><span>${r.kind === 'bender' ? 'Bender' : 'Session'}${r.end ? '' : ' (underway)'}${r.setting ? ' · ' + esc(r.setting) : ''}</span><div class="sub">${durw((r.end || t) - r.start)} · ${esc(runSummary(r) || 'nothing logged')}${r.rating != null ? ` · rated ${r.rating}/10` : ''}</div></div><button class="sm" data-act="openrun" data-id="${r.id}">Open</button></li>`).join('')}</ul></section>` : ''}
   <section class="win sec" id="chronList">
@@ -340,79 +349,15 @@ function vChron() {
   </section>`;
 }
 
-/* ---------- Ledger ---------- */
-function vLedger() {
-  const t = now(), bets = E().filter(e => e.c === 'bet').sort((a, b) => a.t - b.t);
-  const net = l => l.reduce((a, e) => a + e.ret - e.stake, 0);
-  const b30 = bets.filter(e => e.t > t - 30 * DAY);
-  const wins = bets.filter(e => e.ret > e.stake).length;
-  const big = bets.reduce((m, e) => (e.ret - e.stake) > (m ? m.ret - m.stake : -Infinity) ? e : m, null);
-  const worst = bets.reduce((m, e) => (e.ret - e.stake) < (m ? m.ret - m.stake : Infinity) ? e : m, null);
-  const games = {};
-  bets.forEach(e => { games[e.n] = games[e.n] || { net: 0, n: 0, staked: 0 }; games[e.n].net += e.ret - e.stake; games[e.n].n++; games[e.n].staked += e.stake; });
-  const gl = Object.entries(games).sort((a, b) => b[1].n - a[1].n);
-  const maxG = Math.max(1, ...gl.map(g => Math.abs(g[1].net)));
-  const spend = ['alc', 'weed', 'drug', 'nic'].map(c => [c, E().filter(e => e.c === c && e.cost && e.t > t - 30 * DAY).reduce((a, e) => a + e.cost, 0)]);
-  const spendT = spend.reduce((a, s) => a + s[1], 0);
-  const staked30 = b30.reduce((a, e) => a + e.stake, 0);
-  return `
-  <section class="hero">
-    <div class="win">
-      <div class="wtitle"><h1>The ledger</h1><span class="dim small">Gambling and what the vices cost</span></div>
-      <div class="figs">
-        <div class="stat ${net(bets) >= 0 ? 'grn' : 'red'}"><b>${bets.length ? (net(bets) >= 0 ? '+' : '') + eur(net(bets)) : '–'}</b><span>all-time result</span></div>
-        <div class="stat ${net(b30) >= 0 ? 'grn' : 'red'}"><b>${b30.length ? (net(b30) >= 0 ? '+' : '') + eur(net(b30)) : '–'}</b><span>last 30 days</span></div>
-        <div class="stat"><b>${bets.length ? Math.round(wins / bets.length * 100) + '%' : '–'}</b><span>bets won (${wins} of ${bets.length})</span></div>
-        <div class="stat gld"><b>${eur(staked30)}</b><span>staked in 30 days</span></div>
-      </div>
-      <svg class="ledline sec" id="ledline" role="img" aria-label="Running gambling result over time"></svg>
-      ${bets.length >= 3 && net(b30) < -50 ? `<p class="warn"><b>Down ${eur(-net(b30))} this month.</b> Chasing it back is how the hole gets deeper. A deposit limit or a self-exclusion via Cruks (cruks.nl) are options if it feels out of hand.</p>` : ''}
-    </div>
-    <div class="grid" style="align-content:start">
-      <div class="win">
-        <h2>Ask the coin</h2>
-        <p class="dim small">For decisions only. Call it, then flip.</p>
-        <div class="coinbox"><div class="coin" id="coin"><div class="h">${icon('eye')}</div><div class="t">${icon('flame')}</div></div><div class="fate" id="fate"></div>
-          <div class="row"><button data-act="flip" data-v="eye">Call the eye</button><button data-act="flip" data-v="flame">Call the flame</button></div></div>
-      </div>
-      <div class="win">
-        <h2>Spent on vices, 30 days</h2>
-        <div class="stat sec"><b>${eur(spendT)}</b><span>where you added a price</span></div>
-        <div class="rank sec">${spend.map(([c, v]) => `<div><span class="b" style="--c:${D.CAT[c].col}"><i style="width:${spendT ? v / spendT * 100 : 0}%"></i><span>${D.CAT[c].n}</span></span><em>${eur(v)}</em></div>`).join('')}</div>
-      </div>
-    </div>
-  </section>
-  <section class="grid g2 sec">
-    <div class="win"><h2>By game</h2>${gl.length ? `<div class="rank sec">${gl.map(([n, g]) => `<div><span class="b" style="--c:${g.net >= 0 ? '#6f8a3c' : '#b0281e'}"><i style="width:${Math.abs(g.net) / maxG * 100}%"></i><span>${esc(n)} · ${g.n}×</span></span><em style="color:${g.net >= 0 ? '#b8c784' : 'var(--blood2)'}">${g.net >= 0 ? '+' : ''}${eur(g.net)}</em></div>`).join('')}</div>` : `<p class="empty">No bets logged. Long may it last.</p>`}</div>
-    <div class="win"><h2>Extremes</h2>
-      <div class="figs sec">
-        <div class="stat grn"><b>${big && big.ret > big.stake ? '+' + eur(big.ret - big.stake) : '–'}</b><span>best win${big && big.ret > big.stake ? ', ' + esc(big.n) : ''}</span></div>
-        <div class="stat red"><b>${worst && worst.ret < worst.stake ? eur(worst.ret - worst.stake) : '–'}</b><span>worst loss${worst && worst.ret < worst.stake ? ', ' + esc(worst.n) : ''}</span></div>
-      </div>
-      <div class="sec"><button class="full" data-act="add" data-c="bet">Log a bet</button></div>
-    </div>
-  </section>`;
+function chronExtras() {
+  const cc = cleanCounters(), pt = patterns();
+  return `${cc.length ? `<section class="win sec"><div class="wtitle"><h2>Days without</h2><span class="dim small">now · longest</span></div><div class="clean">${cc.map(x => `<div style="--c:${D.CAT[x.c].col}"><b class="pix">${x.cur}</b><span>${esc(D.CAT[x.c].n)}</span><small>best ${x.best}</small><i style="width:${x.best ? Math.min(100, x.cur / x.best * 100) : 0}%"></i></div>`).join('')}</div></section>` : ''}
+  <section class="win sec"><div class="wtitle"><h2>Patterns</h2><span class="dim small">from your own record</span></div>
+  ${pt.length ? `<div class="pat">${pt.map(p => { const diff = p.a - p.b, good = diff * p.better >= 0, mx = Math.max(p.a, p.b, 1); return `<div><p>${esc(p.label)}</p><div class="pb"><span>with</span><i style="width:${p.a / mx * 100}%;background:${good ? 'var(--rot)' : 'var(--blood2)'}"></i><em class="pix">${num(p.a)}${p.unit}</em></div><div class="pb"><span>without</span><i style="width:${p.b / mx * 100}%;background:var(--edge2)"></i><em class="pix">${num(p.b)}${p.unit}</em></div></div>`; }).join('')}</div><p class="dim small">Averages over days you logged both. Patterns, not proof.</p>`
+    : '<p class="empty">Check in on your mind on most days for a couple of weeks and the patterns surface here: how drinking, training, weed or gambling line up with your mood, anxiety and sleep.</p>'}</section>`;
 }
-function drawLedger() {
-  const svg = $('ledline'); if (!svg) return;
-  const bets = E().filter(e => e.c === 'bet').sort((a, b) => a.t - b.t);
-  const W = svg.clientWidth || 500, H = 200, L = 44, R = 10, T = 12, B = 24;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  if (bets.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#958a74" text-anchor="middle" font-size="15" font-family="Spectral,serif">Two bets or more draw the line</text>`; return; }
-  let run = 0; const pts = [[bets[0].t, 0], ...bets.map(e => [e.t, run += e.ret - e.stake])];
-  const t0 = pts[0][0], t1 = Math.max(pts[pts.length - 1][0], t0 + 1);
-  const lo = Math.min(0, ...pts.map(p => p[1])), hi = Math.max(0, ...pts.map(p => p[1])), rg = (hi - lo) || 1;
-  const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / rg * (H - T - B);
-  const path = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
-  const endV = pts[pts.length - 1][1];
-  svg.innerHTML = `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#5a4c3c" stroke-dasharray="3 4"/>
-    <text x="${L - 6}" y="${y(hi) + 4}" fill="#958a74" font-size="13" text-anchor="end">${esc(eur(hi))}</text>
-    <text x="${L - 6}" y="${y(lo) + 4}" fill="#958a74" font-size="13" text-anchor="end">${esc(eur(lo))}</text>
-    <path d="${path}" fill="none" stroke="${endV >= 0 ? '#8a9a52' : '#d24a3c'}" stroke-width="2.5" stroke-linejoin="round"/>
-    <text x="${L}" y="${H - 4}" fill="#958a74" font-size="13">${esc(new Date(t0).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</text>
-    <text x="${W - R}" y="${H - 4}" fill="#958a74" font-size="13" text-anchor="end">${esc(new Date(t1).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</text>`;
-}
-const ledRO = new ResizeObserver(() => { if (U.view === 'ledger') drawLedger(); else if (U.view === 'run') { const r = st.runs.find(x => x.id === U.runOpen) || activeRun(); r && drawRunChart(r); } });
+
+const ledRO = new ResizeObserver(() => { if (U.view === 'run') { const r = st.runs.find(x => x.id === U.runOpen) || activeRun(); r && drawRunChart(r); } });
 ledRO.observe(document.body);
 
 /* ---------- Soul (level, achievements, data) ---------- */
@@ -445,7 +390,7 @@ function vSoul(xp, L) {
     <div class="ach">${D.ACH.map(a => `<div class="${st.ach[a.id] ? 'got' : ''}"><b>${esc(a.n)}</b><span>${esc(a.d)}${st.ach[a.id] ? `<br>${esc(new Date(st.ach[a.id]).toLocaleDateString())}` : ''}</span></div>`).join('')}</div></section>
   <section class="win sec"><h2>Your data</h2>
     <p class="dim small">Everything lives on this device only. Copy it to move it to another phone or keep a backup.</p>
-    <div class="row"><button data-act="export">Copy backup</button><button data-act="import">Restore from backup</button><button class="ghost" data-act="wipe" style="margin-left:auto">Erase everything</button></div>
+    <div class="row"><button data-act="export">Copy backup</button><button data-act="csv">Copy as spreadsheet (CSV)</button><button data-act="import">Restore from backup</button><button class="ghost" data-act="wipe" style="margin-left:auto">Erase everything</button></div>
   </section>`;
 }
 
@@ -577,7 +522,7 @@ function commit() {
 }
 function drawCat() {
   const c = SH.cat, b = $('aBody');
-  document.querySelectorAll('#aCats [data-c]').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === c));
+  document.querySelectorAll('#aCats [data-c]').forEach(x => { x.setAttribute('aria-pressed', x.dataset.c === c); if (x.dataset.c === c) try { x.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} });
   const tiles = (list, col) => `<div class="ptiles">${list.map((p, i) => `<button data-act="preset" data-i="${i}" style="--c:${col}">${esc(p.n)}<small>${esc(p.d)}</small></button>`).join('')}</div>`;
   const cost = `<div class="sec" style="max-width:220px"><label for="aCost">Price each, optional</label><input id="aCost" type="number" inputmode="decimal" min="0" step="any" placeholder="€"></div>`;
   let h = '';
@@ -689,13 +634,12 @@ document.addEventListener('click', e => {
     case 'unbasket': SH.basket.splice(+b.dataset.i, 1); drawBasket(); break;
     case 'commit': if (SH.basket.length) commit(); break;
     case 'close': closeSheet(); break;
-    case 'del': { const x = st.entries.find(y => y.id === id); if (!x) break; st.entries = st.entries.filter(y => y.id !== id); persist(); render(); toast(`Struck out ${plainTitle(x)}`, () => { st.entries.push(x); persist(); render(); }); break; }
+    case 'del': { const x = st.entries.find(y => y.id === id); if (!x) break; if ($('ov').classList.contains('on') && !SH) closeSheet(); st.entries = st.entries.filter(y => y.id !== id); persist(); render(); toast(`Struck out ${plainTitle(x)}`, () => { st.entries.push(x); persist(); render(); }); break; }
     case 'figtap': { const r = e.target.closest('[data-r]'); if (!r) break; if (U.view === 'vessel') go('body', { bodyK: 'today', region: r.dataset.r }); else { U.region = U.region === r.dataset.r ? null : r.dataset.r; render(); } break; }
     case 'region': U.region = b.dataset.r || null; render(); break;
     case 'bodyk': U.bodyK = b.dataset.k; U.region = null; render(); break;
     case 'chron': U.chron = b.dataset.c; U.chronN = 30; render(); break;
     case 'more': U.chronN += 60; render(); break;
-    case 'flip': flip(b.dataset.v); break;
     case 'bodywhy': { const M = meters(); sheet(`<h2>How the body meter is figured</h2><div class="rank sec">${M.parts.map(p => `<div><span>${esc(p[0])}</span><em style="color:${p[1] > 0 ? '#b8c784' : p[1] < 0 ? 'var(--blood2)' : 'var(--dim)'}">${p[1] > 0 && p[0] !== 'Base' ? '+' : ''}${p[1]}</em></div>`).join('')}</div><p class="dim small sec">A rough game gauge from your own log, between 5 and 100. Not a health measurement.</p>`); break; }
     case 'startrun': startRunSheet(); break;
     case 'openrun': go('run', { runOpen: id }); break;
@@ -759,15 +703,67 @@ function runText(r) {
 }
 async function copy(txt) { try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch (e) { sheet(`<h2>Copy this</h2><p class="dim small">Copying is blocked here. Select all and copy by hand.</p><textarea style="min-height:200px" readonly>${esc(txt)}</textarea>`); } }
 
-/* coin of fate */
-let flipping = false, coinRot = 0;
-const FATE = { eye: ['The eye sees it. Do it.', 'Watched and judged: yes.', 'The eye opens. Go.'], flame: ['The flame says no.', 'It burns. Leave it.', 'Not tonight.'] };
-function flip(call) {
-  if (flipping) return; flipping = true;
-  const res = Math.random() < .5 ? 'eye' : 'flame';
-  coinRot += 1800 + (res === 'flame' ? 180 : 0) - (coinRot % 360);
-  $('coin').style.transform = `rotateY(${coinRot}deg)`; $('fate').textContent = '…';
-  setTimeout(() => { const l = FATE[res]; $('fate').textContent = `${res === 'eye' ? 'The eye' : 'The flame'}. ${call === res ? 'You called it.' : 'You called wrong.'} ${l[Math.floor(Math.random() * l.length)]}`; flipping = false; vib(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 1650);
+/* edit an entry, or log it again */
+const EDITABLE = [['n', 'Name', 'text'], ['std', 'Amount (std / hits)', 'num'], ['mg', 'mg THC', 'num'], ['amt', 'Amount', 'num'], ['u', 'Unit', 'text'], ['cost', 'Price €', 'num'], ['stake', 'Staked €', 'num'], ['ret', 'Came back €', 'num'], ['ml', 'ml', 'num'], ['caf', 'Caffeine mg', 'num'], ['h', 'Hours', 'num'], ['q', 'Quality', 'num'], ['min', 'Minutes', 'num'], ['km', 'km', 'num'], ['kcal', 'kcal', 'num'], ['prot', 'Protein g', 'num'], ['mood', 'Mood', 'num'], ['energy', 'Energy', 'num'], ['anx', 'Anxiety', 'num'], ['clar', 'Clarity', 'num'], ['rate', 'Rating', 'num']];
+function editSheet(e) {
+  const fields = EDITABLE.filter(([k]) => e[k] != null && !(k === 'q' && typeof e.q !== 'number'));
+  sheet(`<h2>${esc(plainTitle(e))}</h2><p class="dim small">${esc(D.CAT[e.c]?.n || e.c)} · ${esc(dlabel(e.t))} ${hm(e.t)}</p>
+    <div class="grid sec" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+      <div style="grid-column:1/-1"><label for="edT">When</label><input type="datetime-local" id="edT" value="${localDT(e.t)}"></div>
+      ${fields.map(([k, n, t]) => `<div><label for="ed_${k}">${n}</label><input id="ed_${k}" ${t === 'num' ? 'type="number" inputmode="decimal" step="any"' : ''} value="${esc(e[k])}"></div>`).join('')}
+      <div style="grid-column:1/-1"><label for="edN">Note</label><textarea id="edN">${esc(e.note || '')}</textarea></div>
+    </div>
+    <div class="row sec"><button class="red" data-act="edsave" data-id="${esc(e.id)}">Save</button><button data-act="redo" data-id="${esc(e.id)}">Log again now</button><button class="ghost" data-act="del" data-id="${esc(e.id)}" style="margin-left:auto">Strike out</button></div>`);
+}
+X.acts.csv = () => { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`; copy(['When,Category,What,Details,Note', ...E().slice().sort((a, b) => a.t - b.t).map(e => [new Date(e.t).toLocaleString(), D.CAT[e.c]?.n || e.c, plainTitle(e), describe(e)[1].replace(/<[^>]+>/g, ''), e.note].map(q).join(','))].join('\n')); };
+X.acts.edit = b => { const e = st.entries.find(x => x.id === b.dataset.id); if (e) editSheet(e); };
+X.acts.edsave = b => {
+  const e = st.entries.find(x => x.id === b.dataset.id); if (!e) return;
+  const t = fromDT($('edT').value); if (t) e.t = Math.min(t, now());
+  EDITABLE.forEach(([k, , ty]) => { const i = $('ed_' + k); if (i) e[k] = ty === 'num' ? (i.value === '' ? undefined : +i.value) : i.value.trim(); });
+  const n = $('edN').value.trim(); if (n) e.note = n; else delete e.note;
+  persist(); closeSheet(); render(); toast('Amended');
+};
+X.acts.redo = b => {
+  const e = st.entries.find(x => x.id === b.dataset.id); if (!e) return;
+  const r = activeRun(), c = Object.assign({}, e, { id: uid(), t: now(), g: uid() }); delete c.run; if (r) c.run = r.id;
+  st.entries.push(c); persist(); closeSheet(); render(); floatXP(D.XP[c.c] || 0); vib();
+  toast(`Marked ${plainTitle(c)} again`, () => { st.entries = st.entries.filter(x => x.id !== c.id); persist(); render(); });
+};
+
+/* patterns: compare days */
+function dayStats() {
+  const days = {};
+  E().forEach(e => { const k = sod(e.t); (days[k] = days[k] || []).push(e); });
+  return Object.entries(days).map(([k, es]) => {
+    const m = es.filter(e => e.c === 'mind');
+    return { d: +k, es, mood: m.length ? m.reduce((a, e) => a + e.mood, 0) / m.length : null, anx: m.length ? m.reduce((a, e) => a + e.anx, 0) / m.length : null,
+      sleep: es.filter(e => e.c === 'sleep').reduce((a, e) => a + e.h, 0) || null, alc: es.some(e => e.c === 'alc'), weed: es.some(e => e.c === 'weed'), drug: es.some(e => e.c === 'drug'), gym: es.some(e => e.c === 'gym'), bet: es.some(e => e.c === 'bet'), junk: es.some(e => e.c === 'food' && e.q === 'junk') };
+  });
+}
+function patterns() {
+  const ds = dayStats(), by = {}; ds.forEach(d => by[d.d] = d);
+  const avg = (arr, k) => { const v = arr.map(d => d && d[k]).filter(x => x != null); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const next = d => by[d.d + DAY];
+  const out = [];
+  const cmp = (label, yes, no, k, unit, better) => { const a = avg(yes, k), b = avg(no, k); if (a != null && b != null) out.push({ label, a, b, unit, better }); };
+  cmp('Mood on days you drink', ds.filter(d => d.alc), ds.filter(d => !d.alc), 'mood', '', 1);
+  cmp('Mood the day after drinking', ds.filter(d => d.alc).map(next), ds.filter(d => !d.alc).map(next), 'mood', '', 1);
+  cmp('Mood the day after other substances', ds.filter(d => d.drug).map(next), ds.filter(d => !d.drug).map(next), 'mood', '', 1);
+  cmp('Anxiety the day after other substances', ds.filter(d => d.drug).map(next), ds.filter(d => !d.drug).map(next), 'anx', '', -1);
+  cmp('Mood on days you train', ds.filter(d => d.gym), ds.filter(d => !d.gym), 'mood', '', 1);
+  cmp('Sleep after drinking (hours)', ds.filter(d => d.alc).map(next), ds.filter(d => !d.alc).map(next), 'sleep', ' h', 1);
+  cmp('Mood on days with weed', ds.filter(d => d.weed), ds.filter(d => !d.weed), 'mood', '', 1);
+  cmp('Mood on days you gamble', ds.filter(d => d.bet), ds.filter(d => !d.bet), 'mood', '', 1);
+  return out;
+}
+function cleanCounters() {
+  return ['alc', 'weed', 'drug', 'nic', 'bet'].filter(c => E().some(e => e.c === c)).map(c => {
+    const days = [...new Set(E().filter(e => e.c === c).map(e => sod(e.t)))].sort((a, b) => a - b);
+    let best = 0; days.forEach((d, i) => { if (i) best = Math.max(best, Math.round((d - days[i - 1]) / DAY) - 1); });
+    const cur = Math.round((sod(now()) - days[days.length - 1]) / DAY);
+    return { c, cur, best: Math.max(best, cur) };
+  });
 }
 
 /* feedback: toast, xp, level-ups, deeds */
@@ -792,7 +788,17 @@ window.DG = { get st() { return st; }, set st(v) { st = v; }, E, U, D, X, $, esc
   persist, render, go, toast, floatXP, sheet, closeSheet, chipSel, picked, rng, toBasket, describe, plainTitle, fxKey, regionMap, keysOf, dayEntries, activeRun, lastOf, daysSince, openAdd, copy };
 X.migrate.forEach(f => { try { f(st); } catch (err) { console.error(err); } });
 
-const boot = d => { if (d && d.view) Object.assign(U, d); render(); };
+const boot = d => { if (d && d.view) Object.assign(U, d); render(); if (!st.seenIntro && !E().length) intro(); };
+function intro() {
+  sheet(`<h1>Degen</h1><p class="quote">A private record of what you put into the vessel, and what it gives back.</p>
+    <ul class="dim" style="padding-left:20px"><li>Tap <b style="color:var(--bone)">+</b> to mark anything: drinks, weed, other substances, bets, training, food, sleep, intimacy, your mind. Mix as many as you like and log them together.</li>
+    <li>Begin a <b style="color:var(--bone)">session</b> for a night out or a bender, and see it unfold.</li>
+    <li>The <b style="color:var(--bone)">figure</b> shows what today did to your organs.</li>
+    <li>Keep the daily rites and your streak to rise in rank. XP never comes from taking more.</li></ul>
+    <p class="dim small">Everything stays on this device. Nothing is sent anywhere. Not medical advice; in an emergency call 112.</p>
+    <button class="red full sec" data-act="introok">Enter</button>`);
+}
+X.acts.introok = () => { st.seenIntro = 1; persist(); closeSheet(); };
 window.claude?.hot?.snapshot?.(() => ({ view: U.view, chron: U.chron, bodyK: U.bodyK, runOpen: U.runOpen }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
